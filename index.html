@@ -283,6 +283,15 @@ textarea.src{width:100%;min-height:260px;font:400 13px/1.5 var(--f-mono);padding
 .mech h5{margin:0 0 6px;font-size:13px;color:var(--muted);font-weight:600}
 .mech ul{margin:0;padding-left:18px;font-size:14px;color:var(--ink2)}
 .mech li{margin:2px 0}
+
+.hdr-tools{display:flex;gap:8px;align-items:center}
+.langsw{display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;height:40px;background:var(--surface)}
+.langsw button{padding:0 11px;border:0;background:transparent;color:var(--ink2);font-size:13px;font-weight:600;cursor:pointer}
+.langsw button+button{border-left:1px solid var(--line)}
+.langsw button[aria-pressed="true"]{background:var(--jade);color:#fff}
+.mv h4 a{color:inherit;text-decoration:none}.mv h4 a:hover{text-decoration:underline}
+.mech a{color:var(--jade)}
+.rmeta a{color:var(--jade);text-decoration:underline}
 </style>
 
 <header class="top">
@@ -326,7 +335,7 @@ textarea.src{width:100%;min-height:260px;font:400 13px/1.5 var(--f-mono);padding
   <p class="foot">Dữ liệu vật phẩm trích từ các mod của server (đợt xuất 12/12/2026), đã bỏ tàn phương, tàn khuyết, bản chưa luyện hóa và gộp các ID trùng. Tên tiếng Việt lấy từ từ điển ID và lang của mod. Mô tả nhiều cổ trùng lấy từ lang và mã nguồn guzhenren_cotien 2.2.1, số liệu có thể lệch chữ số cuối do làm tròn. Liên kết giữa cổ phương và nguyên liệu ghép theo tên nên có thể thiếu hoặc lệch ở vài mục.</p>
 </div>
 </div>
-<div class="wrap"><p class="foot">Wiki của Ảnh Tông. Nội dung các trang hướng dẫn do anh em chỉnh sửa; số liệu lấy từ mod có thể thay đổi theo phiên bản.</p></div>
+<div class="wrap"><p class="foot">Wiki bản mẫu của Ảnh Tông. Nội dung các trang hướng dẫn do anh em chỉnh sửa; số liệu lấy từ mod có thể thay đổi theo phiên bản.</p></div>
 <div class="toast" id="toast" role="status"></div>
 
 <script>
@@ -360,7 +369,7 @@ function fold(s){return s.toLowerCase().replace(/[^\u0000-\u007f]/g,function(c){
 function fmt(n){return n.toLocaleString('vi-VN');}
 function zrank(z){if(!z)return 0;var w=z.split(' ')[0].toLowerCase();return ZNUM[w]||0;}
 function slugify(id){return 'i-'+id.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'');}
-function title(o){return o.dn||o.n;}
+function title(o){return (LANG==='en'&&o.en)||(LANG==='zh'&&o.zh)||o.dn||o.n;}
 function groupOf(o){return GBYCAT[o.c]||'vanban';}
 
 /* ---------- load ---------- */
@@ -865,95 +874,22 @@ function sanitize(src){
   return doc.body.innerHTML;
 }
 
-/* ---------- lưu bài sửa vào GitHub (khi không chạy trên claude.ai) ---------- */
-var GH_REPO='ShaTheDemon/Wikigu',GH_BRANCH='main',GH_FILE='edits.json',GH_KEY='wiki-gh-token';
-function ghToken(){try{return localStorage.getItem(GH_KEY)||'';}catch(e){return '';}}
-function ghErr(msg){var e=new Error(msg);e.gh=true;return e;}
-function ghLogin(){
-  if(ghToken())return true;
-  var t=(prompt('Dán GitHub token có quyền ghi vào repo '+GH_REPO+' để sửa wiki:')||'').trim();
-  if(!t)return false;
-  try{localStorage.setItem(GH_KEY,t);}catch(e){alert('Trình duyệt đang chặn lưu dữ liệu nên không đăng nhập được.');return false;}
-  CANEDIT=true;ghLogoutButton();return true;
-}
-function ghLogout(){try{localStorage.removeItem(GH_KEY);}catch(e){}location.reload();}
-function ghLogoutButton(){
-  if($('gh-out')||!ghToken())return;
-  var b=document.createElement('button');b.id='gh-out';b.type='button';b.className='reset';b.textContent='Đăng xuất chế độ sửa';b.onclick=ghLogout;
-  $('toast').parentNode.insertBefore(b,$('toast'));
-}
-function ghApi(path,opt){
-  opt=opt||{};
-  var h={Accept:'application/vnd.github.object+json'},t=ghToken();if(t)h.Authorization='Bearer '+t;
-  return fetch('https://api.github.com/repos/'+GH_REPO+'/'+path,{method:opt.method||'GET',headers:h,body:opt.body,cache:'no-store'});
-}
-function b64enc(str){var u=new TextEncoder().encode(str),o='';for(var i=0;i<u.length;i+=32768)o+=String.fromCharCode.apply(null,u.subarray(i,i+32768));return btoa(o);}
-function b64dec(b){var o=atob(b.replace(/\s/g,''));return new TextDecoder().decode(Uint8Array.from(o,function(c){return c.charCodeAt(0);}));}
-function ghCheck(r){
-  if(r.ok)return r.json();
-  if(r.status===401){try{localStorage.removeItem(GH_KEY);}catch(e){}throw ghErr('Token sai hoặc đã hết hạn. Bấm lưu lại để nhập token mới.');}
-  if(r.status===403||r.status===404)throw ghErr('Token này không có quyền ghi vào repo '+GH_REPO+' (hoặc GitHub đang giới hạn lượt gọi).');
-  throw ghErr('GitHub báo lỗi '+r.status);
-}
-function ghRead(){
-  return ghApi('contents/'+GH_FILE+'?ref='+GH_BRANCH).then(function(r){
-    if(r.status===404)return {sha:null,data:{}};
-    return ghCheck(r).then(function(f){
-      var body=f.content?Promise.resolve(f):ghApi('git/blobs/'+f.sha).then(ghCheck);
-      return body.then(function(x){return {sha:f.sha,data:JSON.parse(b64dec(x.content)||'{}')};});
-    });
-  });
-}
-function ghDb(){
-  var store={},subs={},queue=Promise.resolve();
-  function snap(n){var c=store[n]||{};return {docs:Object.keys(c).map(function(id){return {id:id,data:function(){return c[id];}};})};}
-  function emit(n){(subs[n]||[]).forEach(function(fn){fn(snap(n));});}
-  var ready=(ghToken()?ghRead().then(function(x){return x.data;}):Promise.reject()).catch(function(){
-    return fetch(GH_FILE,{cache:'no-store'}).then(function(r){return r.ok?r.json():{};});
-  }).then(function(d){store=d||{};}).catch(function(){});
-  function write(col,id,val){
-    if(!ghLogin())return Promise.reject(ghErr('Cần GitHub token để lưu.'));
-    function attempt(n){
-      return ghRead().then(function(x){
-        var d=x.data;d[col]=d[col]||{};
-        if(val===null)delete d[col][id];else d[col][id]=val;
-        var body={message:'Wiki: sua '+col+'/'+id,branch:GH_BRANCH,content:b64enc(JSON.stringify(d,null,1))};
-        if(x.sha)body.sha=x.sha;
-        return ghApi('contents/'+GH_FILE,{method:'PUT',body:JSON.stringify(body)}).then(function(r){
-          if((r.status===409||r.status===422)&&n<3)return attempt(n+1);
-          return ghCheck(r).then(function(){store=d;emit(col);});
-        });
-      });
-    }
-    var job=queue.then(function(){return attempt(0);});
-    queue=job.catch(function(){});
-    return job;
-  }
-  function doc(path){var p=path.split('/');return {set:function(v){return write(p[0],p[1],v);},delete:function(){return write(p[0],p[1],null);}};}
-  return {login:ghLogin,doc:doc,collection:function(n){return {
-    onSnapshot:function(fn){(subs[n]=subs[n]||[]).push(fn);ready.then(function(){fn(snap(n));});},
-    add:function(v){return write(n,'g'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),v);}
-  };}};
-}
-
 /* ---------- db ---------- */
 function dbErr(e){
-  if(e&&e.gh){alert(e.message);return;}
   var c=e&&e.code;
   toast(c==='not_granted'||c==='revoked'?'Bạn chưa có quyền sửa. Nhờ chủ wiki cấp quyền Contributor cho tài khoản của bạn.':'Không lưu được: '+((e&&e.message)||'lỗi không rõ'));
 }
-function bindDb(db){
-    DB=db;
+function initDb(){
+  if(!window.claude||!window.claude.use)return;
+  window.claude.use('db').then(function(db){
+    if(!db)return;DB=db;
     function sub(name,fn){db.collection(name).onSnapshot(function(s){fn(s);},function(){});}
     sub('pages',function(s){PAGES_DB={};s.docs.forEach(function(d){PAGES_DB[d.id]=d.data()||{};});onPagesChanged();});
     sub('notes',function(s){NOTES={};s.docs.forEach(function(d){NOTES[d.id]=d.data()||{};});refreshNotes();});
     sub('posts',function(s){POSTS=s.docs.map(function(d){var x=d.data()||{};x.id=d.id;return x;});onForumChanged();});
     sub('replies',function(s){REPLIES=s.docs.map(function(d){var x=d.data()||{};x.id=d.id;return x;});onForumChanged();});
     rerenderEditable();
-}
-function initDb(){
-  if(!window.claude||!window.claude.use){CANEDIT=!!ghToken();ghLogoutButton();bindDb(ghDb());return;}
-  window.claude.use('db').then(function(db){if(db)bindDb(db);}).catch(function(){});
+  }).catch(function(){});
   window.claude.use('user').then(function(u){USER=u;if(u&&u.canEdit){Promise.resolve(u.canEdit()).then(function(v){CANEDIT=!!v;onForumChanged();});}}).catch(function(){});
 }
 function rerenderEditable(){if(curSec)document.querySelectorAll('[data-edit-btn]').forEach(function(b){b.hidden=!DB;});}
@@ -981,6 +917,7 @@ function route(){
   if((m=h.match(/^s-(\d-\d)$/)))return viewSec(m[1]);
   if((m=h.match(/^p-([a-z0-9-]+)$/))){var sid=secOfPage(m[1]);if(sid)return viewSec(sid,{focus:m[1]});}
   if((m=h.match(/^he-([a-z0-9-]+)$/)))return viewSec('3-1',{he:m[1]});
+  if(h==='refine'||h==='luyen-che')return viewSec('3-3');
   viewHome();
 }
 function afterData(){
@@ -996,7 +933,7 @@ function crumbs(parts){return '<nav class="crumb" aria-label="Vị trí">'+parts
 function viewHome(){
   curSec=null;setNav(0);document.title='Wiki Cổ Chân Nhân';
   var h='<div class="hero"><h2>Wiki Cổ Chân Nhân của Ảnh Tông</h2><p>Tra cứu cổ trùng, sát chiêu theo hệ, cơ chế thăng tiên, Boss và lệnh. Chọn một mục bên dưới hoặc gõ tên vào ô tìm kiếm ở trên.</p>'
-   +'</div>';
+   +'<p class="sample"><strong>Bản mẫu.</strong> Khung 8 mục đã chạy được. Nhiều trang còn trống, anh em bấm “Sửa trang” để viết trực tiếp. Mục “Tra cứu” có <span id="home-count">…</span> mục vật phẩm.</p></div>';
   h+='<div class="cards">'+CATLOG.mucs.map(function(m){
     return '<a class="card" href="#m-'+m.id+'"><h3>'+esc(m.t)+'</h3><p>'+esc(m.d)+'</p><ul>'+m.s.map(function(s){return '<li>'+esc(s.t)+'</li>';}).join('')+'</ul></a>';
   }).join('')+'</div>';
@@ -1010,7 +947,7 @@ function viewMuc(n){
   var h=crumbs([['Trang chủ','#trang-chu'],[m.t]])+'<h2 class="vh">'+esc(m.t)+'</h2><p class="vd">'+esc(m.d)+'</p><div class="cards">';
   h+=m.s.map(function(s){
     var ps=s.p.map(function(pid){var f=CATLOG.pages[pid].f||(PAGES_DB[pid]&&PAGES_DB[pid].html);return '<li>'+esc(pageTitle(pid))+(f?'':' <small>(chưa có nội dung)</small>')+'</li>';}).join('');
-    var tl=s.tool?(s.tool==='moves'?'Kho sát chiêu theo hệ':s.tool==='effects'?'Tra cứu hiệu ứng (buff)':s.tool.indexOf('forum')===0?'Thảo luận':'Tra cứu vật phẩm'):'';
+    var tl=s.tool?(s.tool==='moves'?'Kho sát chiêu theo hệ':s.tool==='effects'?'Tra cứu hiệu ứng (buff)':s.tool==='refine'?'Luyện chế: tra công thức':s.tool.indexOf('forum')===0?'Thảo luận':'Tra cứu vật phẩm'):'';
     return '<a class="card" href="#s-'+s.id+'"><h3>'+esc(s.t)+'</h3>'+(tl?'<p>'+tl+'</p>':'')+(ps?'<ul>'+ps+'</ul>':'')+'</a>';
   }).join('')+'</div>';
   setView(h);
@@ -1030,6 +967,7 @@ function viewSec(id,opt){
     if(t.indexOf('items:')===0)mountLookup(tool,t.slice(6),id);
     else if(t==='moves')viewMoves(tool,opt.he||'');
     else if(t==='effects')viewEffects(tool);
+    else if(t==='refine')viewRefine(tool);
     else if(t.indexOf('forum:')===0)viewForum(tool,t.slice(6));
   }
 }
@@ -1141,7 +1079,7 @@ elView.addEventListener('click',function(e){
     document.execCommand(cmd,false,null);return;
   }
   var act=b.getAttribute('data-act'),pid=b.getAttribute('data-pid');
-  if(act==='edit'){if(!DB){toast('Cần mở wiki trên claude.ai và đăng nhập để sửa');return;}if(DB.login&&!DB.login())return;openEditor(pid);}
+  if(act==='edit'){if(!DB){toast('Cần mở wiki trên claude.ai và đăng nhập để sửa');return;}openEditor(pid);}
   else if(act==='cancel'){EDIT[pid]=false;drawPage(pid);}
   else if(act==='save'){savePage(pid);}
   else if(act==='reset'){if(confirm('Khôi phục bản gốc và bỏ phần đã sửa?'))DB.doc('pages/'+pid).delete().then(function(){delete PAGES_DB[pid];EDIT[pid]=false;drawPage(pid);toast('Đã khôi phục bản gốc');}).catch(dbErr);}
@@ -1241,7 +1179,7 @@ function viewEffects(slot){
   slot.innerHTML='<p class="note">Dữ liệu lấy từ file xuất của mod: tên và mô tả trong game, kèm các dòng cơ chế do công cụ đọc từ mã (bằng chứng thô, chưa phải mô tả chính thức). Hiệu ứng nào chưa có dữ liệu thì ghi rõ là chưa có.</p><div id="ef-box"></div>';
   var go=function(){EF.shown=40;drawEffects();};
   if(EFFS)return go();
-  loadJSON('effects.json').then(function(a){a.forEach(function(o){o.hf=fold(o.n+' '+o.i+' '+o.d.join(' ')+' '+o.m.join(' '));});EFFS=a;go();})
+  loadJSON('effects.json').then(function(a){a.forEach(function(o){o.hf=fold(o.n+' '+(o.en||'')+' '+(o.zh||'')+' '+o.i+' '+o.d.join(' ')+' '+o.m.join(' '));});EFFS=a;go();})
    .catch(function(e){var b=$('ef-box');if(b)b.innerHTML='<div class="empty"><h3>Không tải được dữ liệu hiệu ứng</h3><p>'+esc(e.message||e)+'</p></div>';});
 }
 function drawEffects(){
@@ -1257,7 +1195,7 @@ function drawEffects(){
   var cut=Math.min(EF.shown,res.length);
   for(var i=0;i<cut;i++){
     var o=res[i],lab=o.lv===2?['Có mô tả trong game','r-mid']:o.lv===1?['Cơ chế đọc từ mã','']:['Chưa có dữ liệu',''];
-    h+='<article class="mv"><h4>'+esc(o.n)+'</h4><div class="rmeta"><span class="pill '+lab[1]+'">'+lab[0]+'</span><span><code>'+esc(o.i)+'</code></span></div>'
+    h+='<article class="mv"><h4>'+esc((LANG==='en'&&o.en)||(LANG==='zh'&&o.zh)||o.n)+'</h4><div class="rmeta"><span class="pill '+lab[1]+'">'+lab[0]+'</span><span><code>'+esc(o.i)+'</code></span></div>'
      +o.d.map(function(d){return '<p>'+esc(d)+'</p>';}).join('')
      +(o.m.length?'<div class="mech"><h5>Cơ chế (bằng chứng thô từ mã)</h5><ul>'+o.m.map(function(l){return '<li>'+esc(l)+'</li>';}).join('')+'</ul></div>':'')
      +(o.lv===0?'<p class="autonote">'+(o.nz?'Trong mã chỉ thấy hằng số (màu sắc, hạt, âm thanh), chưa thấy tác dụng cụ thể.':'File xuất chưa có mô tả hay cơ chế cho hiệu ứng này.')+' Anh em bổ sung ở ô ghi chú bên dưới.</p>':'')
@@ -1325,9 +1263,243 @@ elView.addEventListener('click',function(e){
   if(dr&&confirm('Xóa trả lời này?'))DB.doc('replies/'+dr.getAttribute('data-delr')).delete().catch(dbErr);
 });
 
+/* ---------- luyện chế: tra công thức theo thành phẩm hoặc nguyên liệu ---------- */
+var RF={q:'',mode:'product',shown:30,list:null,t:0};
+function refBuild(){
+  if(RF.list)return RF.list;
+  var out=[];
+  for(var i=0;i<N;i++){
+    var o=rows[i];
+    if(o.c!=='Cổ Phương'||!o.p||!o.p.length||o.hide)continue;
+    var lm={};(o.g||[]).forEach(function(p){lm[p[0]]=p[1];});
+    var ls=(o.t||'').split('|'),mats=[],inIng=false;
+    for(var k=0;k<ls.length;k++){
+      var l=ls[k].trim();
+      if(/^Vật liệu cần thiết\s*:?$/i.test(l)){inIng=true;continue;}
+      var m=l.match(ORD);
+      if(m)mats.push({txt:m[2],st:stageOf(m[2]),ln:lm.hasOwnProperty(k)?lm[k]:-1});
+    }
+    if(!mats.length)continue;
+    out.push({ix:i,prod:o.p[0],mats:mats});
+  }
+  RF.list=out;return out;
+}
+function refMatName(mt){
+  var clean=mt.txt.replace(/[(（][^)）]*[)）]/g,'').trim(),m=clean.match(/^(\d+)\s*(.*)$/);
+  return {q:m?m[1]+'×':'',nm:m?(m[2]||clean):clean};
+}
+function viewRefine(slot){
+  slot.innerHTML='<p class="note">Chọn cách tìm: theo cổ trùng muốn luyện ra, hoặc theo nguyên liệu đang có. Công thức lấy từ cổ phương trong dữ liệu của mod, nguyên liệu chia theo mốc tiến độ lúc luyện.</p><div id="rf-box"></div>';
+  RF.shown=30;
+  if(rows.length){drawRefine();}
+  else{var w=setInterval(function(){if(rows.length){clearInterval(w);drawRefine();}},300);}
+}
+function drawRefine(){
+  var box=$('rf-box');if(!box||!rows.length)return;
+  var list=refBuild(),toks=fold(RF.q.trim()).split(/\s+/).filter(Boolean),res=[];
+  for(var i=0;i<list.length;i++){
+    var r=list[i],prod=rows[r.prod],hay;
+    if(RF.mode==='product')hay=prod.hn+' '+rows[r.ix].hn;
+    else hay=r.mats.map(function(mt){return fold(mt.txt)+(mt.ln>=0?' '+rows[mt.ln].hn:'');}).join(' ');
+    var ok=true,sc=0;
+    for(var t=0;t<toks.length;t++){var p=hay.indexOf(toks[t]);if(p<0){ok=false;break;}sc+=p;}
+    if(!ok)continue;
+    res.push([r,toks.length?sc:0]);
+  }
+  if(toks.length)res.sort(function(a,b){return a[1]-b[1];});
+  else res.sort(function(a,b){var x=fold(title(rows[a[0].prod])),y=fold(title(rows[b[0].prod]));return x<y?-1:x>y?1:0;});
+  var h='<div class="chiprow" role="group" aria-label="Cách tìm">'
+   +'<button type="button" data-rfm="product" aria-pressed="'+(RF.mode==='product')+'">Theo thành phẩm</button>'
+   +'<button type="button" data-rfm="mat" aria-pressed="'+(RF.mode==='mat')+'">Theo nguyên liệu</button></div>';
+  h+='<div class="search" style="margin:0 0 14px;max-width:560px"><label class="sr" for="rfq">Tìm công thức</label><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="rfq" type="search" placeholder="'+(RF.mode==='product'?'Gõ tên cổ trùng muốn luyện…':'Gõ tên nguyên liệu đang có…')+'" value="'+esc(RF.q)+'" autocomplete="off"></div>';
+  h+='<div class="status"><span><strong>'+fmt(res.length)+'</strong> công thức</span></div>';
+  var cut=Math.min(RF.shown,res.length);
+  for(i=0;i<cut;i++){
+    var r2=res[i][0],pr=rows[r2.prod],stages=[],idx={};
+    r2.mats.forEach(function(mt){if(!(mt.st in idx)){idx[mt.st]=stages.length;stages.push({st:mt.st,items:[]});}stages[idx[mt.st]].items.push(mt);});
+    h+='<article class="mv"><h4><a href="#i-'+ixToSlug[r2.prod]+'">'+esc(title(pr))+'</a></h4>'
+     +'<div class="rmeta">'+(pr.z?'<span class="pill">'+esc(pr.z)+'</span>':'')+(pr.d?'<span>'+esc(pr.d)+'</span>':'')+'<span>'+esc(pr.c)+'</span><span><a href="#i-'+ixToSlug[r2.ix]+'">Xem cổ phương</a></span></div>';
+    stages.forEach(function(sg){
+      h+='<div class="mech"><h5>'+(sg.st==='0'?'Cho vào ngay từ đầu':'Cho vào khi tiến độ đạt '+sg.st+'%')+'</h5><ul>'+sg.items.map(function(mt){
+        var a=refMatName(mt);
+        if(mt.ln>=0)return '<li>'+esc(a.q)+' <a href="#i-'+ixToSlug[mt.ln]+'">'+esc(title(rows[mt.ln]))+'</a></li>';
+        return '<li>'+esc(a.q+' '+a.nm)+'</li>';
+      }).join('')+'</ul></div>';
+    });
+    h+='</article>';
+  }
+  if(!res.length)h+='<div class="empty"><h3>Không có công thức phù hợp</h3><div>Bỏ bớt từ khóa hoặc gõ không dấu.</div></div>';
+  if(cut<res.length)h+='<button type="button" class="more" id="rf-more">Hiện thêm '+Math.min(30,res.length-cut)+' (còn '+fmt(res.length-cut)+')</button>';
+  var keep=document.activeElement&&document.activeElement.id==='rfq',pos=keep?document.activeElement.selectionStart:0;
+  box.innerHTML=h;
+  if(keep){var q=$('rfq');q.focus();q.setSelectionRange(pos,pos);}
+}
+elView.addEventListener('click',function(e){
+  var b=e.target.closest('[data-rfm]');
+  if(b&&$('rf-box')&&$('rf-box').contains(b)){RF.mode=b.getAttribute('data-rfm');RF.shown=30;drawRefine();return;}
+  if(e.target.closest('#rf-more')){RF.shown+=30;drawRefine();}
+});
+elView.addEventListener('input',function(e){
+  if(e.target.id==='rfq'){clearTimeout(RF.t);RF.t=setTimeout(function(){RF.q=e.target.value;RF.shown=30;drawRefine();},150);}
+});
+
+/* ---------- đa ngôn ngữ VI / EN / 中 ---------- */
+var LANG='vi';try{LANG=localStorage.getItem('wiki-lang')||'vi';}catch(e){}
+if(LANG!=='en'&&LANG!=='zh')LANG='vi';
+var LDICT=[
+['Tự động','Auto','自动'],['Sáng','Light','浅色'],['Tối','Dark','深色'],
+/* khung */
+['Wiki Cổ Chân Nhân','Gu Zhenren Wiki','蛊真人 Wiki'],
+['Ảnh Tông · tra cứu và hướng dẫn','Ảnh Tông · lookup and guides','影宗 · 查询与攻略'],
+['Tìm kiếm vật phẩm','Search items','搜索物品'],
+['Tìm tên cổ, công dụng, nguyên liệu… (gõ không dấu cũng được)','Search Gu name, effect or material… (accents optional)','搜索蛊名、功效、材料…（越南语可不带声调）'],
+['Xóa tìm kiếm','Clear search','清除搜索'],
+['Đổi giao diện sáng tối','Switch light or dark theme','切换明暗主题'],
+['Giao diện','Theme','主题'],['Giao diện: theo máy','Theme: system','主题：跟随系统'],['Giao diện: sáng','Theme: light','主题：浅色'],['Giao diện: tối','Theme: dark','主题：深色'],
+['Đang tải…','Loading…','加载中…'],['Đang tải dữ liệu wiki…','Loading wiki data…','正在加载数据…'],
+['Các mục','Sections','栏目'],['Nhóm mục','Groups','分类'],['Kết quả','Results','结果'],['Chi tiết','Details','详情'],
+['Trang chủ','Home','首页'],['Nhập môn','Basics','入门'],['Bách khoa','Encyclopedia','百科'],['Sát chiêu','Killer moves','杀招'],['Lộ trình','Roadmap','路线'],['Cổ Tiên','Gu Immortal','蛊仙'],['Boss','Boss','首领'],['Thế giới','World','世界'],['Forum','Forum','论坛'],
+['Lưu phái','Dao path','流派'],['Cảnh giới','Realm','境界'],['Chỉ mục mới','New entries','新条目'],
+['Hiện cả mục chưa dịch, không mô tả','Show untranslated entries without description','显示未翻译且无描述的条目'],
+['Xóa bộ lọc','Clear filters','清除筛选'],
+['Dữ liệu vật phẩm trích từ các mod của server (đợt xuất 12/12/2026), đã bỏ tàn phương, tàn khuyết, bản chưa luyện hóa và gộp các ID trùng. Tên tiếng Việt lấy từ từ điển ID và lang của mod. Mô tả nhiều cổ trùng lấy từ lang và mã nguồn guzhenren_cotien 2.2.1, số liệu có thể lệch chữ số cuối do làm tròn. Liên kết giữa cổ phương và nguyên liệu ghép theo tên nên có thể thiếu hoặc lệch ở vài mục.',
+ 'Item data comes from the server mods (export of 12/12/2026), with damaged recipes, fragments and unrefined versions removed and duplicate IDs merged. English and Chinese names come from the mod language files; descriptions are in Vietnamese only. Recipe-to-material links are matched by name, so a few may be missing or off.',
+ '物品数据取自服务器模组（2026年12月12日导出），已去除残方、残缺、未炼化版本并合并重复ID。英文和中文名称取自模组语言文件，描述目前仅有越南语。蛊方与材料的关联按名称匹配，个别条目可能缺失或有偏差。'],
+['Wiki bản mẫu của Ảnh Tông. Nội dung các trang hướng dẫn do anh em chỉnh sửa; số liệu lấy từ mod có thể thay đổi theo phiên bản.',
+ 'Sample wiki of Ảnh Tông. Guide pages are edited by members; numbers taken from the mod may change between versions. Guide text is Vietnamese only.',
+ '影宗示例 Wiki。攻略页面由成员编辑；取自模组的数值可能随版本变化。攻略正文目前仅有越南语。'],
+/* nhóm */
+['Tất cả','All','全部'],['Cổ trùng','Gu','蛊虫'],['Cổ phương','Gu recipes','蛊方'],['Cổ tài & vật phẩm','Materials & items','蛊材与物品'],['Sinh vật & NPC','Creatures & NPCs','生物与NPC'],['Hiệu ứng','Effects','效果'],['Lệnh','Commands','指令'],['Văn bản trong game','In-game text','游戏文本'],
+['Phàm Cổ','Mortal Gu','凡蛊'],['Tiên Cổ','Immortal Gu','仙蛊'],['Cổ Phương','Gu Recipe','蛊方'],['Sát Chiêu','Killer Move','杀招'],['Tài Nguyên','Resources','资源'],['Vật Phẩm Khác','Other items','其他物品'],['Sinh Vật, NPC, Boss','Creatures, NPCs, Bosses','生物、NPC、首领'],['Truyền Thừa & Phúc Địa','Legacies & Blessed Lands','传承与福地'],['Hiệu Ứng','Effects','效果'],['Cảnh Giới & Đạo Ngân','Realms & Dao Marks','境界与道痕'],['Lệnh','Commands','指令'],['Khí Vận, Thọ Nguyên, Tư Chất','Fortune, Lifespan, Aptitude','气运、寿元、资质'],['Thể Chất & Thập Tuyệt Thể','Physique & Ten Extreme Physiques','体质与十绝体'],['Nhiệm Vụ','Quests','任务'],['Thành Tựu','Achievements','成就'],['Mệnh Cách','Fate','命格'],['Phù Phép','Enchantments','附魔'],
+/* cảnh giới + đạo */
+['Nhất Chuyển','Rank 1','一转'],['Nhị Chuyển','Rank 2','二转'],['Tam Chuyển','Rank 3','三转'],['Tứ Chuyển','Rank 4','四转'],['Ngũ Chuyển','Rank 5','五转'],['Lục Chuyển','Rank 6','六转'],['Thất Chuyển','Rank 7','七转'],['Bát Chuyển','Rank 8','八转'],['Cửu Chuyển','Rank 9','九转'],
+['Biến Hóa Đạo','Transformation Dao','变化道'],['Băng Tuyết Đạo','Ice-Snow Dao','冰雪道'],['Cốt Đạo','Bone Dao','骨道'],['Huyết Đạo','Blood Dao','血道'],['Hồn Đạo','Soul Dao','魂道'],['Khí Đạo','Qi Dao','气道'],['Kim Đạo','Gold Dao','金道'],['Kiếm Đạo','Sword Dao','剑道'],['Luyện Đạo','Refinement Dao','炼道'],['Luật Đạo','Law Dao','律道'],['Lôi Đạo','Lightning Dao','雷道'],['Lực Đạo','Strength Dao','力道'],['Mộc Đạo','Wood Dao','木道'],['Nguyệt Đạo','Moon Dao','月道'],['Nhân Đạo','Human Dao','人道'],['Nô Đạo','Slave Dao','奴道'],['Phong Đạo','Wind Dao','风道'],['Quang Đạo','Light Dao','光道'],['Thiên Đạo','Heaven Dao','天道'],['Thâu Đạo','Stealing Dao','偷道'],['Thổ Đạo','Earth Dao','土道'],['Thủy Đạo','Water Dao','水道'],['Thực Đạo','Food Dao','食道'],['Tinh Đạo','Star Dao','星道'],['Trí Đạo','Wisdom Dao','智道'],['Trụ Đạo','Cosmos Dao','宙道'],['Tín Đạo','Faith Dao','信道'],['Viêm Đạo','Flame Dao','炎道'],['Vân Đạo','Cloud Dao','云道'],['Vũ Đạo','Sky Dao','宇道'],['Vận Đạo','Fortune Dao','运道'],['Đao Đạo','Blade Dao','刀道'],['Độc Đạo','Poison Dao','毒道'],['Ảnh Đạo','Shadow Dao','影道'],['Khác','Other','其他'],['Tổng Hợp & Đặc Thù','General & Special','综合与特殊'],
+/* chi tiết */
+['← Về danh sách','← Back to list','← 返回列表'],['Mô tả','Description','描述'],['Nguyên liệu luyện chế','Refining materials','炼制材料'],['Luyện chế ra','Refines into','炼制出'],['Dùng làm nguyên liệu trong','Used as material in','用作材料于'],['Chưa dịch','Untranslated','未翻译'],['Chưa dịch tên','Name untranslated','名称未翻译'],['Mới','New','新'],
+['Phân loại','Category','分类'],['Mod nguồn','Source mod','来源模组'],['Đẳng cấp','Rank','等级'],['Công dụng','Function','功用'],['Thức ăn','Food','食物'],
+['Sao chép ID','Copy ID','复制ID'],['Sao chép lệnh /give','Copy /give command','复制 /give 指令'],['Đã sao chép ID','ID copied','已复制ID'],['Đã sao chép lệnh','Command copied','已复制指令'],['Đã sao chép liên kết','Link copied','已复制链接'],['Sao chép liên kết','Copy link','复制链接'],
+['Cơ chế đọc từ mã','Mechanics read from code','代码中读取的机制'],['bằng chứng thô','raw evidence','原始依据'],['không chính thức','unofficial','非官方'],['Tóm tắt tự động','Auto summary','自动摘要'],['Cổ phương liên quan','Related recipes','相关蛊方'],['Các mảnh cùng bộ','Pieces of the same set','同套部件'],['Cho vào ngay từ đầu','Add at the start','一开始放入'],
+['Chọn một mục để xem chi tiết','Select an entry to see details','选择条目查看详情'],['Không tìm thấy mục nào','No entries found','未找到条目'],['Thử một trong các cách sau:','Try one of these:','请尝试：'],['Bỏ bớt từ khóa hoặc gõ không dấu.','Remove some keywords or type without accents.','减少关键词或不带声调输入。'],
+['Xếp theo độ khớp tên','Sorted by name match','按名称匹配排序'],['Xếp theo cảnh giới, rồi theo tên','Sorted by realm, then name','按境界再按名称排序'],
+/* trang, sửa */
+['Sửa trang','Edit page','编辑页面'],['Lưu trang','Save page','保存页面'],['Hủy','Cancel','取消'],['Lưu','Save','保存'],['Khôi phục bản gốc','Restore original','恢复原版'],['Xóa trang','Delete page','删除页面'],['Đã được sửa','Edited','已编辑'],['Trang của anh em','Community page','成员页面'],['＋ Thêm trang vào mục này','＋ Add a page to this section','＋ 在此栏目添加页面'],['(chưa có nội dung)','(no content yet)','（暂无内容）'],
+['Đã lưu trang','Page saved','页面已保存'],['Đã xóa trang','Page deleted','页面已删除'],['Đã khôi phục bản gốc','Original restored','已恢复原版'],['Ghi chú của anh em','Community notes','成员笔记'],['Thêm ghi chú','Add note','添加笔记'],['Sửa ghi chú','Edit note','编辑笔记'],['Đã lưu ghi chú','Note saved','笔记已保存'],
+['Tiêu đề','Heading','标题'],['Tiêu đề nhỏ','Subheading','小标题'],['Đoạn','Paragraph','段落'],['Bảng','Table','表格'],['• Danh sách','• List','• 列表'],['1. Danh sách','1. List','1. 列表'],['Xóa định dạng','Clear formatting','清除格式'],['Hoàn tác','Undo','撤销'],['Sửa HTML','Edit HTML','编辑HTML'],
+/* hiệu ứng, sát chiêu, luyện chế */
+['Tra cứu hiệu ứng (buff)','Effect lookup (buffs)','效果查询（增益）'],['Có mô tả trong game','Has in-game description','有游戏内描述'],['Có cơ chế đọc từ mã','Mechanics read from code','有代码机制'],['Chỉ có tên và ID','Name and ID only','仅有名称与ID'],['Cơ chế (bằng chứng thô từ mã)','Mechanics (raw evidence from code)','机制（代码原始依据）'],['Không có hiệu ứng phù hợp','No matching effects','没有匹配的效果'],['Thử bỏ bớt từ khóa.','Try fewer keywords.','请减少关键词。'],['Tìm hiệu ứng','Search effects','搜索效果'],
+['Kho sát chiêu theo hệ','Killer moves by Dao','按道系的杀招库'],['Tìm sát chiêu','Search killer moves','搜索杀招'],['Đang tải sát chiêu…','Loading killer moves…','正在加载杀招…'],['Không có sát chiêu phù hợp','No matching killer moves','没有匹配的杀招'],
+['Luyện chế: tra công thức','Refining: recipe lookup','炼制：配方查询'],['Theo thành phẩm','By product','按成品'],['Theo nguyên liệu','By material','按材料'],['Cách tìm','Search mode','查找方式'],['Tìm công thức','Search recipes','搜索配方'],['Gõ tên cổ trùng muốn luyện…','Type the Gu you want to refine…','输入想炼制的蛊…'],['Gõ tên nguyên liệu đang có…','Type a material you have…','输入手头的材料…'],['Xem cổ phương','View recipe','查看蛊方'],['Không có công thức phù hợp','No matching recipes','没有匹配的配方'],
+['Chọn cách tìm: theo cổ trùng muốn luyện ra, hoặc theo nguyên liệu đang có. Công thức lấy từ cổ phương trong dữ liệu của mod, nguyên liệu chia theo mốc tiến độ lúc luyện.','Search by the Gu you want to refine, or by the materials you have. Recipes come from the mod data; materials are grouped by refining progress.','可按想炼制的蛊或手头的材料查找。配方取自模组数据，材料按炼制进度分组。'],
+/* forum */
+['Đăng bài','Post','发帖'],['Trả lời…','Reply…','回复…'],['Một thành viên','A member','一位成员'],['Chưa có bài nào','No posts yet','暂无帖子'],['Hãy là người đăng bài đầu tiên.','Be the first to post.','来发第一帖吧。'],['Chia sẻ build và lộ trình','Share builds and roadmaps','分享流派搭配与路线'],['Hỏi đáp và báo lỗi','Q&A and bug reports','问答与报错'],['Đóng góp và cập nhật wiki','Contribute and update the wiki','贡献与更新 Wiki'],
+/* mục, tiểu mục, trang */
+['Nhập môn và cơ chế nền tảng','Basics and core mechanics','入门与基础机制'],['Bách khoa cổ trùng và vật phẩm','Gu and item encyclopedia','蛊虫与物品百科'],['Sát chiêu và luyện chế','Killer moves and refining','杀招与炼制'],['Lộ trình phát triển và build lưu phái','Progression and Dao path builds','成长路线与流派搭配'],['Cảnh giới Cổ Tiên và Tiên Khiếu','Gu Immortal realms and Immortal Apertures','蛊仙境界与仙窍'],['Boss, hoang thú và Nô đạo','Bosses, wild beasts and Slave Dao','首领、荒兽与奴道'],['Thế giới, nhiệm vụ và tiện ích','World, quests and utilities','世界、任务与工具'],
+['Khai khiếu và hệ thống tu vi','Aperture opening and cultivation','开窍与修为体系'],['Chỉ số sống còn và chiến đấu','Survival and combat stats','生存与战斗属性'],['Thể chất, thiên tư và bản mệnh cổ','Physique, aptitude and life-bound Gu','体质、资质与本命蛊'],['Quy luật đạo ngân','Dao mark rules','道痕规律'],
+['Bách khoa Phàm Cổ (1–5 chuyển)','Mortal Gu encyclopedia (Rank 1–5)','凡蛊百科（一至五转）'],['Bách khoa Tiên Cổ (6–9 chuyển)','Immortal Gu encyclopedia (Rank 6–9)','仙蛊百科（六至九转）'],['Cổ tài, khoáng sản và đạo cụ','Gu materials, minerals and tools','蛊材、矿物与道具'],['Tra cứu toàn bộ','Search everything','全部查询'],['Hiệu ứng (buff và debuff)','Effects (buffs and debuffs)','效果（增益与减益）'],
+['Cổ phương và luyện chế','Gu recipes and refining','蛊方与炼制'],['Cẩm nang tân thủ','Beginner handbook','新手手册'],['Các tuyến ép chỉ số tối đa','Max-stat routes','属性极限路线'],['Đánh giá và build từng lưu phái','Dao path ratings and builds','各流派评价与搭配'],
+['Nghi thức thăng tiên','Ascension ritual','飞升仪式'],['Quản lý Động Thiên và Phúc Địa','Managing Grotto-Heavens and Blessed Lands','洞天福地管理'],['Kinh tế, chăn nuôi và tai kiếp','Economy, breeding and calamities','经济、养殖与灾劫'],
+['Bách khoa Boss và NPC chiến đấu','Boss and combat NPC encyclopedia','首领与战斗NPC百科'],['Hệ thống dã thú tự nhiên','Natural wild beast system','自然荒兽体系'],['Hệ thống Nô đạo','Slave Dao system','奴道体系'],['Công trình và cơ chế đô thị','Buildings and town mechanics','建筑与城镇机制'],['NPC và tuyến nhiệm vụ','NPCs and quest lines','NPC与任务线'],['Bảng lệnh và giải đáp sự cố','Commands and troubleshooting','指令表与故障解答'],
+['Khai Khiếu và nhịp tu luyện','Aperture opening and cultivation pace','开窍与修炼节奏'],['Cách khai khiếu bằng Hi Vọng Cổ','Opening the aperture with Hope Gu','用希望蛊开窍'],['Thang đo 9 chuyển và tiểu giai','The 9-rank scale and sub-stages','九转与小阶'],['Chân nguyên, tiên nguyên và Ôn dưỡng Không khiếu','Primeval essence, immortal essence and nurturing the Void Aperture','真元、仙元与温养空窍'],
+['Hồn Phách và Niệm Đầu: hạn mức, hồi phục, điều khiển','Soul and Thought: caps, recovery, control','魂魄与念头：上限、恢复、操控'],['Sinh lực, giáp và hấp thu','Health, armor and absorption','生命、护甲与吸收'],['Thọ nguyên, khí vận, đạo đức, nhân khí','Lifespan, fortune, morality, human qi','寿元、气运、道德、人气'],
+['Thể chất, Thiên tư và Mệnh cách','Physique, Aptitude and Fate','体质、资质与命格'],['Bản Mệnh Cổ: ràng buộc và giải trói','Life-bound Gu: binding and release','本命蛊：绑定与解除'],
+['Đạo Ngân: cách đọc, tích lũy và đổi thành sát thương','Dao Marks: reading, accumulation and damage conversion','道痕：读取、积累与转化伤害'],['Danh sách lưu phái và ID','Dao path list and IDs','流派列表与ID'],['Đạo ngân bài xích','Dao mark repulsion','道痕相斥'],
+['Bách khoa Phàm Cổ: cách đọc thông số','Mortal Gu encyclopedia: reading the stats','凡蛊百科：属性读法'],['Bách khoa Tiên Cổ: nhóm và cách dùng','Immortal Gu encyclopedia: groups and usage','仙蛊百科：分类与用法'],['Cổ tài, khoáng sản và đạo cụ hỗ trợ','Gu materials, minerals and support tools','蛊材、矿物与辅助道具'],
+['Cấu trúc một sát chiêu và cách suy diễn','Structure of a killer move and how to read it','杀招结构与解读'],['Luyện cổ và luyện tiên cổ','Refining Gu and Immortal Gu','炼蛊与炼仙蛊'],['Công thức Đỉnh Cổ 1–5 chuyển','Cauldron Gu recipes, Rank 1–5','鼎蛊配方（一至五转）'],['Tỷ lệ thành công và kinh nghiệm Luyện Đạo','Success rates and Refinement Dao experience','成功率与炼道经验'],
+['Sinh tồn sớm của Thập Tuyệt Thể','Early survival for Ten Extreme Physiques','十绝体前期生存'],['Tuyến giáp đẳng ưu tiên HP','Grade-A route prioritizing HP','甲等优先生命路线'],['Tuyến Huyết Khiếu','Blood Aperture route','血窍路线'],['Tuyến Cương Thi','Jiangshi route','僵尸路线'],['Xếp hạng và đánh giá lưu phái','Dao path ranking and ratings','流派排名与评价'],['Hướng dẫn từng đạo','Guide for each Dao','各道指南'],['Bộ trang bị và buff phòng thủ','Equipment sets and defense buffs','装备套装与防御增益'],
+['Lộ trình thăng tiên: điều kiện và cách khởi động','Ascension route: conditions and how to start','飞升路线：条件与启动'],['Tam Khí: hấp thu, cân bằng và ngưng tụ','Three Qi: absorption, balance and condensation','三气：吸收、平衡与凝聚'],['Đối phó 12 đợt Thiên Kiếp','Surviving the 12 Heavenly Tribulations','应对十二重天劫'],['Bảng lợi ích chỉ số Cổ Tiên','Gu Immortal stat benefits table','蛊仙属性收益表'],
+['Ổn định Tiên Khiếu sau khi thành tiên','Stabilizing the Immortal Aperture after ascension','成仙后稳定仙窍'],['Phẩm cấp, tình trạng và phân quyền Tiên Khiếu','Grade, condition and permissions of the Immortal Aperture','仙窍品级、状态与权限'],['Môi trường lưu phái và sinh vật trong Tiên Khiếu','Dao environment and creatures in the Immortal Aperture','仙窍中的流派环境与生物'],['Sản xuất, chăn nuôi và nâng cấp','Production, breeding and upgrades','生产、养殖与升级'],['Xâm lấn, thương tổn khí và chu kỳ thiên kiếp','Invasion, qi damage and the tribulation cycle','入侵、气伤与天劫周期'],['Thiên Kiếp và lịch tai kiếp Tiên Khiếu','Tribulations and the Immortal Aperture calamity schedule','天劫与仙窍灾劫日程'],
+['Cơ chế chiến đấu Boss','Boss combat mechanics','首领战斗机制'],['7 Boss cũ','The 7 old Bosses','7个旧首领'],['4 NPC chiến đấu','4 combat NPCs','4个战斗NPC'],['11 Boss Apex mới','The 11 new Apex Bosses','11个新顶点首领'],['Boss Phúc Địa và Tai Kiếp','Blessed Land and calamity Bosses','福地与灾劫首领'],['17 loài dã thú','17 wild beast species','17种荒兽'],['Nô đạo: thu phục, nâng sao, sinh sản','Slave Dao: taming, star upgrades, breeding','奴道：收服、升星、繁殖'],
+['Thị trấn Ngũ Chuyển, đấu giá, đổ thạch','Rank-5 town, auctions, stone gambling','五转城镇、拍卖、赌石'],['Địa lao truyền thừa và Chân Truyền','Legacy dungeons and True Inheritance','传承地牢与真传'],['NPC và chuỗi nhiệm vụ','NPCs and quest chains','NPC与任务链'],['Cửu Đạo Di Tàng','Nine Dao Relics','九道遗藏'],['Bảng lệnh và GameRule','Commands and GameRules','指令与游戏规则'],['Giải đáp sự cố (FAQ)','Troubleshooting (FAQ)','故障解答（FAQ）']
+];
+var LMAP={en:{},zh:{}};
+LDICT.forEach(function(r){LMAP.en[r[0]]=r[1];LMAP.zh[r[0]]=r[2];});
+var LREGEX=[
+ [/^Hiển thị (\d+) trên ([\d.,]+) mục\.$/,'Showing $1 of $2 entries.','显示 $1 / $2 条。'],
+ [/^Hiện thêm (\d+) \(còn ([\d.,]+)\)$/,'Show $1 more ($2 left)','再显示 $1 条（剩 $2）'],
+ [/^Cho vào khi tiến độ đạt (\d+)%$/,'Add when progress reaches $1%','进度达 $1% 时放入'],
+ [/^kết quả$/,'results','条结果'],[/^công thức$/,'recipes','条配方'],[/^hiệu ứng$/,'effects','个效果'],[/^sát chiêu$/,'killer moves','个杀招'],
+ [/^(\d+) kết quả/,'$1 results','$1 条结果']
+];
+function tr(s){
+  if(LANG==='vi'||!s)return s;
+  var t=s.trim();if(!t)return s;
+  var v=LMAP[LANG][t],mm;
+  if(v===undefined&&(mm=t.match(/^kết quả(?: trong "([^"]*)")?(?: cho "([^"]*)")?$/))){
+    var en=LANG==='en';v=(en?'results':'条结果')+(mm[1]?(en?' in "':' 于“')+tr(mm[1])+(en?'"':'”'):'')+(mm[2]?(en?' for "':' 搜索“')+mm[2]+(en?'"':'”'):'');
+  }
+  if(v===undefined){
+    for(var i=0;i<LREGEX.length;i++){var m=t.match(LREGEX[i][0]);if(m){v=t.replace(LREGEX[i][0],LANG==='en'?LREGEX[i][1]:LREGEX[i][2]);break;}}
+  }
+  if(v===undefined)return s;
+  return s.replace(t,v);
+}
+var TRATTR=['placeholder','aria-label','title'];
+function trEl(root){
+  if(!root)return;
+  var w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,null),n,list=[];
+  if(root.nodeType===3){list.push(root);}else{while((n=w.nextNode()))list.push(n);}
+  list.forEach(function(nd){
+    var p=nd.parentNode;if(p&&(p.nodeName==='SCRIPT'||p.nodeName==='STYLE'||p.nodeName==='TEXTAREA'||(p.closest&&p.closest('[contenteditable=true]'))))return;
+    if(LANG==='vi'&&nd.__vi===undefined)return;
+    if(nd.__vi===undefined){if(!/[^\s]/.test(nd.nodeValue))return;nd.__vi=nd.nodeValue;}
+    var nv=LANG==='vi'?nd.__vi:tr(nd.__vi);
+    if(nd.nodeValue!==nv)nd.nodeValue=nv;
+  });
+  if(root.nodeType===1){
+    var els=root.querySelectorAll('[placeholder],[aria-label],[title]');
+    var all=[root].concat(Array.prototype.slice.call(els));
+    all.forEach(function(el){TRATTR.forEach(function(a){
+      if(!el.hasAttribute||!el.hasAttribute(a))return;
+      var k='__vi_'+a;if(el[k]===undefined)el[k]=el.getAttribute(a);
+      var nv=LANG==='vi'?el[k]:tr(el[k]);if(el.getAttribute(a)!==nv)el.setAttribute(a,nv);
+    });});
+  }
+}
+var trBusy=false;
+var trObs=new MutationObserver(function(ms){
+  if(trBusy||LANG==='vi')return;
+  trBusy=true;
+  try{ms.forEach(function(m){Array.prototype.forEach.call(m.addedNodes,function(n){if(n.nodeType===1||n.nodeType===3)trEl(n);});});}finally{trBusy=false;}
+});
+function setLang(l){
+  LANG=l;try{localStorage.setItem('wiki-lang',l);}catch(e){}
+  document.documentElement.lang=l==='zh'?'zh-Hans':l;
+  trBusy=true;try{trEl(document.body);}finally{trBusy=false;}
+  document.querySelectorAll('[data-lang]').forEach(function(b){b.setAttribute('aria-pressed',b.getAttribute('data-lang')===l);});
+  if(rows.length){buildControls();if(lookupEl.parentNode!==holder)run();if(S.sel>=0&&document.getElementById('detail')&&document.getElementById('detail').classList.contains('open'))show(S.sel);}
+  if(CATLOG)route();
+}
+function mountLangSwitch(){
+  var host=document.getElementById('theme');if(!host||document.getElementById('langsw'))return;
+  var d=document.createElement('div');d.id='langsw';d.className='langsw';d.setAttribute('role','group');d.setAttribute('aria-label','Language');
+  d.innerHTML=[['vi','VI'],['en','EN'],['zh','中']].map(function(x){return '<button type="button" data-lang="'+x[0]+'" aria-pressed="'+(LANG===x[0])+'">'+x[1]+'</button>';}).join('');
+  var wrap=document.createElement('div');wrap.className='hdr-tools';host.parentNode.insertBefore(wrap,host);wrap.appendChild(d);wrap.appendChild(host);
+  d.addEventListener('click',function(e){var b=e.target.closest('[data-lang]');if(b&&b.getAttribute('data-lang')!==LANG)setLang(b.getAttribute('data-lang'));});
+}
+/* tên EN / 中 từ file ngôn ngữ của mod */
+var NAMES=null;
+function loadNames(){
+  loadJSON('names.json').then(function(nm){
+    NAMES=nm;
+    var w=setInterval(function(){
+      if(!rows.length)return;clearInterval(w);
+      for(var i=0;i<rows.length;i++){var o=rows[i];o.en=nm.en[i]||'';o.zh=nm.zh[i]||'';
+        if(o.en||o.zh)o.hn=fold(o.n+(o.dn?' '+o.dn:'')+' '+o.en+' '+o.zh);}
+      if(lookupEl.parentNode!==holder)run();
+    },200);
+  }).catch(function(){});
+}
+function startI18n(){
+  document.documentElement.lang=LANG==='zh'?'zh-Hans':LANG;
+  mountLangSwitch();
+  trEl(document.body);
+  trObs.observe(document.body,{childList:true,subtree:true});
+  loadNames();
+}
+
 function init(){
   load();initDb();
-  loadJSON('pages.json').then(function(c){CATLOG=c;buildNav();route();}).catch(function(e){elView.innerHTML='<div class="empty"><h3>Không tải được khung trang</h3><p>'+esc(e.message||e)+'</p></div>';});
+  loadJSON('pages.json').then(function(c){CATLOG=c;buildNav();route();startI18n();}).catch(function(e){elView.innerHTML='<div class="empty"><h3>Không tải được khung trang</h3><p>'+esc(e.message||e)+'</p></div>';});
 }
 init();
 })();
