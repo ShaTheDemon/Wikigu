@@ -326,7 +326,7 @@ textarea.src{width:100%;min-height:260px;font:400 13px/1.5 var(--f-mono);padding
   <p class="foot">Dữ liệu vật phẩm trích từ các mod của server (đợt xuất 12/12/2026), đã bỏ tàn phương, tàn khuyết, bản chưa luyện hóa và gộp các ID trùng. Tên tiếng Việt lấy từ từ điển ID và lang của mod. Mô tả nhiều cổ trùng lấy từ lang và mã nguồn guzhenren_cotien 2.2.1, số liệu có thể lệch chữ số cuối do làm tròn. Liên kết giữa cổ phương và nguyên liệu ghép theo tên nên có thể thiếu hoặc lệch ở vài mục.</p>
 </div>
 </div>
-<div class="wrap"><p class="foot">Wiki bản mẫu của Ảnh Tông. Nội dung các trang hướng dẫn do anh em chỉnh sửa; số liệu lấy từ mod có thể thay đổi theo phiên bản.</p></div>
+<div class="wrap"><p class="foot">Wiki của Ảnh Tông. Nội dung các trang hướng dẫn do anh em chỉnh sửa; số liệu lấy từ mod có thể thay đổi theo phiên bản.</p></div>
 <div class="toast" id="toast" role="status"></div>
 
 <script>
@@ -865,22 +865,95 @@ function sanitize(src){
   return doc.body.innerHTML;
 }
 
+/* ---------- lưu bài sửa vào GitHub (khi không chạy trên claude.ai) ---------- */
+var GH_REPO='ShaTheDemon/Wikigu',GH_BRANCH='main',GH_FILE='edits.json',GH_KEY='wiki-gh-token';
+function ghToken(){try{return localStorage.getItem(GH_KEY)||'';}catch(e){return '';}}
+function ghErr(msg){var e=new Error(msg);e.gh=true;return e;}
+function ghLogin(){
+  if(ghToken())return true;
+  var t=(prompt('Dán GitHub token có quyền ghi vào repo '+GH_REPO+' để sửa wiki:')||'').trim();
+  if(!t)return false;
+  try{localStorage.setItem(GH_KEY,t);}catch(e){alert('Trình duyệt đang chặn lưu dữ liệu nên không đăng nhập được.');return false;}
+  CANEDIT=true;ghLogoutButton();return true;
+}
+function ghLogout(){try{localStorage.removeItem(GH_KEY);}catch(e){}location.reload();}
+function ghLogoutButton(){
+  if($('gh-out')||!ghToken())return;
+  var b=document.createElement('button');b.id='gh-out';b.type='button';b.className='reset';b.textContent='Đăng xuất chế độ sửa';b.onclick=ghLogout;
+  $('toast').parentNode.insertBefore(b,$('toast'));
+}
+function ghApi(path,opt){
+  opt=opt||{};
+  var h={Accept:'application/vnd.github.object+json'},t=ghToken();if(t)h.Authorization='Bearer '+t;
+  return fetch('https://api.github.com/repos/'+GH_REPO+'/'+path,{method:opt.method||'GET',headers:h,body:opt.body,cache:'no-store'});
+}
+function b64enc(str){var u=new TextEncoder().encode(str),o='';for(var i=0;i<u.length;i+=32768)o+=String.fromCharCode.apply(null,u.subarray(i,i+32768));return btoa(o);}
+function b64dec(b){var o=atob(b.replace(/\s/g,''));return new TextDecoder().decode(Uint8Array.from(o,function(c){return c.charCodeAt(0);}));}
+function ghCheck(r){
+  if(r.ok)return r.json();
+  if(r.status===401){try{localStorage.removeItem(GH_KEY);}catch(e){}throw ghErr('Token sai hoặc đã hết hạn. Bấm lưu lại để nhập token mới.');}
+  if(r.status===403||r.status===404)throw ghErr('Token này không có quyền ghi vào repo '+GH_REPO+' (hoặc GitHub đang giới hạn lượt gọi).');
+  throw ghErr('GitHub báo lỗi '+r.status);
+}
+function ghRead(){
+  return ghApi('contents/'+GH_FILE+'?ref='+GH_BRANCH).then(function(r){
+    if(r.status===404)return {sha:null,data:{}};
+    return ghCheck(r).then(function(f){
+      var body=f.content?Promise.resolve(f):ghApi('git/blobs/'+f.sha).then(ghCheck);
+      return body.then(function(x){return {sha:f.sha,data:JSON.parse(b64dec(x.content)||'{}')};});
+    });
+  });
+}
+function ghDb(){
+  var store={},subs={},queue=Promise.resolve();
+  function snap(n){var c=store[n]||{};return {docs:Object.keys(c).map(function(id){return {id:id,data:function(){return c[id];}};})};}
+  function emit(n){(subs[n]||[]).forEach(function(fn){fn(snap(n));});}
+  var ready=(ghToken()?ghRead().then(function(x){return x.data;}):Promise.reject()).catch(function(){
+    return fetch(GH_FILE,{cache:'no-store'}).then(function(r){return r.ok?r.json():{};});
+  }).then(function(d){store=d||{};}).catch(function(){});
+  function write(col,id,val){
+    if(!ghLogin())return Promise.reject(ghErr('Cần GitHub token để lưu.'));
+    function attempt(n){
+      return ghRead().then(function(x){
+        var d=x.data;d[col]=d[col]||{};
+        if(val===null)delete d[col][id];else d[col][id]=val;
+        var body={message:'Wiki: sua '+col+'/'+id,branch:GH_BRANCH,content:b64enc(JSON.stringify(d,null,1))};
+        if(x.sha)body.sha=x.sha;
+        return ghApi('contents/'+GH_FILE,{method:'PUT',body:JSON.stringify(body)}).then(function(r){
+          if((r.status===409||r.status===422)&&n<3)return attempt(n+1);
+          return ghCheck(r).then(function(){store=d;emit(col);});
+        });
+      });
+    }
+    var job=queue.then(function(){return attempt(0);});
+    queue=job.catch(function(){});
+    return job;
+  }
+  function doc(path){var p=path.split('/');return {set:function(v){return write(p[0],p[1],v);},delete:function(){return write(p[0],p[1],null);}};}
+  return {login:ghLogin,doc:doc,collection:function(n){return {
+    onSnapshot:function(fn){(subs[n]=subs[n]||[]).push(fn);ready.then(function(){fn(snap(n));});},
+    add:function(v){return write(n,'g'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),v);}
+  };}};
+}
+
 /* ---------- db ---------- */
 function dbErr(e){
+  if(e&&e.gh){alert(e.message);return;}
   var c=e&&e.code;
   toast(c==='not_granted'||c==='revoked'?'Bạn chưa có quyền sửa. Nhờ chủ wiki cấp quyền Contributor cho tài khoản của bạn.':'Không lưu được: '+((e&&e.message)||'lỗi không rõ'));
 }
-function initDb(){
-  if(!window.claude||!window.claude.use)return;
-  window.claude.use('db').then(function(db){
-    if(!db)return;DB=db;
+function bindDb(db){
+    DB=db;
     function sub(name,fn){db.collection(name).onSnapshot(function(s){fn(s);},function(){});}
     sub('pages',function(s){PAGES_DB={};s.docs.forEach(function(d){PAGES_DB[d.id]=d.data()||{};});onPagesChanged();});
     sub('notes',function(s){NOTES={};s.docs.forEach(function(d){NOTES[d.id]=d.data()||{};});refreshNotes();});
     sub('posts',function(s){POSTS=s.docs.map(function(d){var x=d.data()||{};x.id=d.id;return x;});onForumChanged();});
     sub('replies',function(s){REPLIES=s.docs.map(function(d){var x=d.data()||{};x.id=d.id;return x;});onForumChanged();});
     rerenderEditable();
-  }).catch(function(){});
+}
+function initDb(){
+  if(!window.claude||!window.claude.use){CANEDIT=!!ghToken();ghLogoutButton();bindDb(ghDb());return;}
+  window.claude.use('db').then(function(db){if(db)bindDb(db);}).catch(function(){});
   window.claude.use('user').then(function(u){USER=u;if(u&&u.canEdit){Promise.resolve(u.canEdit()).then(function(v){CANEDIT=!!v;onForumChanged();});}}).catch(function(){});
 }
 function rerenderEditable(){if(curSec)document.querySelectorAll('[data-edit-btn]').forEach(function(b){b.hidden=!DB;});}
@@ -923,7 +996,7 @@ function crumbs(parts){return '<nav class="crumb" aria-label="Vị trí">'+parts
 function viewHome(){
   curSec=null;setNav(0);document.title='Wiki Cổ Chân Nhân';
   var h='<div class="hero"><h2>Wiki Cổ Chân Nhân của Ảnh Tông</h2><p>Tra cứu cổ trùng, sát chiêu theo hệ, cơ chế thăng tiên, Boss và lệnh. Chọn một mục bên dưới hoặc gõ tên vào ô tìm kiếm ở trên.</p>'
-   +'<p class="sample"><strong>Bản mẫu.</strong> Khung 8 mục đã chạy được. Nhiều trang còn trống, anh em bấm “Sửa trang” để viết trực tiếp. Mục “Tra cứu” có <span id="home-count">…</span> mục vật phẩm.</p></div>';
+   +'</div>';
   h+='<div class="cards">'+CATLOG.mucs.map(function(m){
     return '<a class="card" href="#m-'+m.id+'"><h3>'+esc(m.t)+'</h3><p>'+esc(m.d)+'</p><ul>'+m.s.map(function(s){return '<li>'+esc(s.t)+'</li>';}).join('')+'</ul></a>';
   }).join('')+'</div>';
@@ -1068,7 +1141,7 @@ elView.addEventListener('click',function(e){
     document.execCommand(cmd,false,null);return;
   }
   var act=b.getAttribute('data-act'),pid=b.getAttribute('data-pid');
-  if(act==='edit'){if(!DB){toast('Cần mở wiki trên claude.ai và đăng nhập để sửa');return;}openEditor(pid);}
+  if(act==='edit'){if(!DB){toast('Cần mở wiki trên claude.ai và đăng nhập để sửa');return;}if(DB.login&&!DB.login())return;openEditor(pid);}
   else if(act==='cancel'){EDIT[pid]=false;drawPage(pid);}
   else if(act==='save'){savePage(pid);}
   else if(act==='reset'){if(confirm('Khôi phục bản gốc và bỏ phần đã sửa?'))DB.doc('pages/'+pid).delete().then(function(){delete PAGES_DB[pid];EDIT[pid]=false;drawPage(pid);toast('Đã khôi phục bản gốc');}).catch(dbErr);}
