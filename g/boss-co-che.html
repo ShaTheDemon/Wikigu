@@ -1,0 +1,21 @@
+<div class="guide-tldr"><strong>Tóm tắt / Summary:</strong> Hệ thống Boss trong Cổ Tiên Addon có AI chiến đấu theo pha: các Boss Apex có 12–20 chiêu thức chia theo dạng đòn (<code>MELEE, SHOT, WAVE, PULL, DASH, WARD, BEAM, LEAP, DOMAIN, ZONE</code>), <strong>thức tỉnh ở ≤ 50% HP</strong> (gấp đôi công, +25 giáp) và thưởng lượng lớn <strong>Đạo Ngân</strong> khi bị tiêu diệt.</div>
+<h2>Cơ chế chiến đấu chung (Combat Mechanics)</h2>
+<ul>
+  <li><strong>Các loại đòn đánh cần nhận diện:</strong>
+    <ul>
+      <li><code>WARD</code> (Hộ thể): Boss dựng lá chắn hữu hạn; cần phá <strong>điểm neo (anchor)</strong> để làm Boss sơ hở.</li>
+      <li><code>DOMAIN</code> (Lãnh địa): Mở vùng chiến trường riêng khi thức tỉnh, chỉ tắt khi Boss chết hoặc phá điểm neo.</li>
+      <li><code>BEAM / LEAP / DASH</code>: Đều có thời gian vận lực (<code>windup</code>) và vạch cảnh báo trên mặt đất/đường ngắm; tận dụng địa hình che chắn hoặc lướt né.</li>
+    </ul>
+  </li>
+  <li><strong>Thức tỉnh (Awakening ≤ 50% HP):</strong> Công tăng <strong>×2</strong>, Giáp tăng <strong>+25</strong> và mở khóa chiêu thức tỉnh. Riêng Boss Bát Chuyển có lớp giảm sát thương nhận vào <strong>35%</strong> (thường) và <strong>50%</strong> (thức tỉnh).</li>
+</ul>
+<h2>Phần thưởng Đạo Ngân khi hạ Boss (<code>BossDaoMarks.java</code>)</h2>
+<table>
+  <thead><tr><th>Cấp Boss</th><th>Đạo Ngân cộng vào lưu phái chính</th><th>Thưởng thêm Vũ Đạo (Vũ bonus)</th></tr></thead>
+  <tbody>
+    <tr><td>Lục Chuyển (Rank 6)</td><td>100 – 500 Đạo Ngân</td><td rowspan="3">Có cơ hội cộng thêm <strong>500 – 2.000 Đạo Ngân Vũ Đạo</strong> (Hư ảnh nhận 25% mức chuẩn).</td></tr>
+    <tr><td>Thất Chuyển (Rank 7)</td><td>1.000 – 7.000 Đạo Ngân</td></tr>
+    <tr><td>Bát Chuyển (Rank 8)</td><td>10.000 – 20.000 Đạo Ngân</td></tr>
+  </tbody>
+</table>

@@ -1,0 +1,20 @@
+<div class="guide-tldr"><strong>Tóm tắt / Summary:</strong> Xác suất luyện Tiên Cổ tuân theo công thức chính xác trong <code>RefiningChance.java</code>: kết hợp tỷ lệ nền theo chuyển (20% / 10% / 5% / 1%), Thông Thạo Luyện Đạo (tối đa +40%), Đạo Ngân Luyện Đạo (tối đa +30%), Độ Tinh Khiết và hình phạt vượt chuyển (-18% mỗi bậc chênh lệch).</div>
+<h2>Công thức Tỷ Lệ Thành Công Luyện Tiên Cổ (RefiningChance v2)</h2>
+<p><code>Tỷ lệ cơ bản = Base(rank) + Thưởng_Thông_Thạo(max 40%) + Thưởng_Đạo_Ngân(max 30%) + (Độ_Tinh_Khiết − 75) / 5 − (Luyện_Nhanh ? 8 : 0)</code></p>
+<table>
+  <thead><tr><th>Cấp Tiên Cổ</th><th>Tỷ lệ nền (Base)</th><th>Trần tối đa (Cap)</th><th>Đạo Ngân Luyện Đạo thưởng</th></tr></thead>
+  <tbody>
+    <tr><td>Lục Chuyển (Rank 6)</td><td>20%</td><td>95%</td><td rowspan="4">Khi luyện thành công có thể nhận thêm Đạo Ngân Luyện Đạo.</td></tr>
+    <tr><td>Thất Chuyển (Rank 7)</td><td>10%</td><td>85%</td></tr>
+    <tr><td>Bát Chuyển (Rank 8)</td><td>5%</td><td>80%</td></tr>
+    <tr><td>Cửu Chuyển (Rank 9)</td><td>1%</td><td>75%</td></tr>
+  </tbody>
+</table>
+<h2>Các yếu tố cộng/trừ quan trọng</h2>
+<ul>
+  <li><strong>Thông thạo Luyện Đạo (<code>liupai_liandao</code>):</strong> Tăng theo hàm logarit từ <code>0</code> lên tới <code>1.000.000</code>, cho tối đa <strong>+40%</strong> tỷ lệ.</li>
+  <li><strong>Đạo Ngân Luyện Đạo (<code>dahen_liandao</code>):</strong> Tăng theo hàm logarit lên tới <code>1.000.000</code>, cho tối đa <strong>+30%</strong> tỷ lệ.</li>
+  <li><strong>Độ tinh khiết (Purity 0–100):</strong> Mốc chuẩn là <code>75</code>. Mỗi 5 điểm tinh khiết trên 75 cộng +1% (tối đa +5% ở 100); dưới 75 bị trừ tương ứng. Nếu Phúc Địa chủ tu Luyện Đạo, mẻ luyện khởi đầu tự động <strong>+3 độ tinh khiết</strong>.</li>
+  <li><strong>Hình phạt vượt chuyển (Cross-Rank Penalty):</strong> Nếu chuyển số Tiên Cổ cao hơn tu vi hiện tại (<code>gap = rank − crafter</code>), bị trừ <strong><code>18% × gap</code></strong> và giảm trần tối đa đi <strong><code>15% × gap</code></strong> (Đạo Ngân Luyện Đạo chỉ cứu vớt tối đa 50% mức phạt này).</li>
+  <li><strong>Chế độ Truyền Thừa (Legacy Formula):</strong> Tỷ lệ nền <code>85% − (rank − 6) × 12%</code> (chế độ thường được cộng +8%, luyện nhanh bị trừ -8%).</li>
+</ul>

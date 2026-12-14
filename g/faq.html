@@ -1,0 +1,16 @@
+<div class="guide-tldr"><strong>Tóm tắt / Summary:</strong> Giải đáp các lỗi và thắc mắc thường gặp nhất khi chơi gói mod Cổ Chân Nhân – Cổ Tiên – Chăn Vô Kiếm và khi sử dụng Wiki.</div>
+<h2>Các câu hỏi thường gặp (Troubleshooting &amp; FAQ)</h2>
+<ul>
+  <li><strong>Hỏi: Vì sao mở file <code>index.html</code> trực tiếp từ máy tính lại báo lỗi không tải được dữ liệu?</strong><br>
+  <strong>Đáp:</strong> Wiki dùng <code>fetch()</code> để đọc các file JSON và thư mục <code>g/</code>, trình duyệt chặn <code>fetch</code> trên giao thức <code>file://</code>. Hãy mở qua GitHub Pages hoặc chạy <code>python -m http.server</code> trong thư mục wiki rồi truy cập <code>http://localhost:8000</code>.</li>
+  <li><strong>Hỏi: Khai khiếu xong bằng Hi Vọng Cổ nhưng không thấy tăng chuyển hay hiện Chân nguyên?</strong><br>
+  <strong>Đáp:</strong> Bạn phải <strong>đóng hoàn toàn giao diện Khai Khiếu</strong> thì routine mới ghi kết quả tư chất và Nhất Chuyển vào dữ liệu nhân vật.</li>
+  <li><strong>Hỏi: Đang đánh nhau tự dưng không dùng được Cổ và bị câm lặng 3 giây?</strong><br>
+  <strong>Đáp:</strong> Khi Chân nguyên tụt xuống <strong>10 điểm trở xuống</strong>, hệ thống tự động áp trạng thái im lặng 60 tick (3 giây). Hãy dùng Nguyên Thạch hoặc Tửu Trùng hồi kịp thời.</li>
+  <li><strong>Hỏi: Thập Tuyệt Thể và Hồng Vận Tề Thiên có giống nhau không?</strong><br>
+  <strong>Đáp:</strong> Không. Thập Tuyệt Thể là <strong>Thể chất</strong> (tỷ lệ 1%, Chân nguyên 1.000, có áp lực tự bạo); Hồng Vận Tề Thiên là <strong>Mệnh Cách</strong> hiếm (không có áp lực tự bạo).</li>
+  <li><strong>Hỏi: Vì sao nhân vật Cương Thi không thể bắt đầu nghi thức Thăng Tiên?</strong><br>
+  <strong>Đáp:</strong> Theo cơ chế <code>ThangTienManager</code>, thân thể Cương Thi bị khóa tiến trình thăng tiên và thăng giai thông thường.</li>
+  <li><strong>Hỏi: Không thấy nút “Sửa trang” hoặc không đăng bài được trên Forum?</strong><br>
+  <strong>Đáp:</strong> Cơ sở dữ liệu cộng đồng (sửa trực tiếp trên web, ghi chú, forum) chỉ hoạt động khi chạy qua môi trường có Firestore của claude.ai. Trên GitHub Pages/local, hãy chỉnh sửa trực tiếp trong <code>g/*.html</code> và <code>data.json</code>.</li>
+</ul>

@@ -1,0 +1,17 @@
+<div class="guide-tldr"><strong>Tóm tắt / Summary:</strong> Khi vượt qua <a href="#p-thang-tien-dieu-kien">Nghi thức Thăng Tiên</a> và thăng tiến từ Lục Chuyển lên Cửu Chuyển, hệ thống <code>ImmortalRankBenefits</code> tự động cấp chỉ số khuếch đại sát thương, Giáp và Giảm sát thương nhận vào cho Cổ Tiên.</div>
+<h2>Bảng lợi ích chỉ số Cổ Tiên (<code>ImmortalRankBenefits.java</code>)</h2>
+<table>
+  <thead><tr><th>Cảnh giới Cổ Tiên</th><th>Rank (EN)</th><th>Hệ số sát thương đầu ra</th><th>Giáp cộng thêm</th><th>Giảm sát thương nhận vào</th></tr></thead>
+  <tbody>
+    <tr><td>Lục Chuyển</td><td>Rank 6</td><td><strong>×2</strong> (<code>2¹</code>)</td><td><strong>+20</strong></td><td><strong>10%</strong></td></tr>
+    <tr><td>Thất Chuyển</td><td>Rank 7</td><td><strong>×4</strong> (<code>2²</code>)</td><td><strong>+40</strong></td><td><strong>20%</strong></td></tr>
+    <tr><td>Bát Chuyển</td><td>Rank 8</td><td><strong>×8</strong> (<code>2³</code>)</td><td><strong>+60</strong></td><td><strong>30%</strong></td></tr>
+    <tr><td>Cửu Chuyển</td><td>Rank 9</td><td><strong>×16</strong> (<code>2⁴</code>)</td><td><strong>+80</strong></td><td><strong>40%</strong></td></tr>
+  </tbody>
+</table>
+<h2>Lưu ý kỹ thuật</h2>
+<ul>
+  <li>Lợi ích được tính theo <code>max(chuyển số Đệ Nhất Không Khiếu, chuyển số Đệ Nhị Không Khiếu)</code>.</li>
+  <li>Các chỉ số Giáp (<code>cotienaddon:immortal_rank_armor</code>) và Máu (<code>cotienaddon:immortal_rank_health</code>) tự động đồng bộ qua Attribute Modifier của nhân vật.</li>
+  <li>Hệ số giảm sát thương 10%–40% tính riêng biệt với Giáp, giúp Cổ Tiên đủ sức đối đầu các đòn đánh hàng triệu sát thương của Boss Apex và Long Công.</li>
+</ul>

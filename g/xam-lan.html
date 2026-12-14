@@ -1,0 +1,8 @@
+<div class="guide-tldr"><strong>Tóm tắt / Summary:</strong> <strong>Xâm lấn Phúc Địa (<code>ApertureInvasion</code>)</strong> diễn ra khi chủ sở hữu mở cổng (<code>portalOpen</code>) và người chơi khác tiến vào trong phạm vi 2.048 khối (tối đa 16 kẻ xâm nhập, kéo dài <strong>18.000 tick = 15 phút</strong>). Nếu Địa Linh bị đánh bại, Phúc Địa chịu thương tổn và giảm nửa buff bảo hộ.</div>
+<h2>Cơ chế Xâm Lấn &amp; Hệ Quả (Invasion &amp; Qi Injury)</h2>
+<ul>
+  <li><strong>Điều kiện phát hiện:</strong> Phúc Địa ở trạng thái <code>SETTLED</code> và mở cổng có thể bị người chơi khác quét thấy trong bán kính <code>2.048</code> khối (<code>discover</code> trả về tối đa 8 mục tiêu gần nhất).</li>
+  <li><strong>Trạng thái Địa Linh bị đánh bại:</strong> Nếu kẻ xâm nhập hạ được Địa Linh (<code>spiritDefeated</code>), hệ số buff phòng thủ của Phúc Địa giảm còn <strong>50% (×0,5)</strong> và nhân thêm hệ số vết sẹo không gian (<code>ApertureScar</code>).</li>
+  <li><strong>Thương tổn Tam Khí (<code>ApertureQiInjury</code>):</strong> Bị rạn nứt Phúc Địa (như trúng sát chiêu <em>Tam Khí Quy Lai</em> của Long Công hoặc bị xâm lấn phá hoại) sẽ khóa tạm thời sản xuất. Thời gian hồi phục thương tổn Tam Khí mặc định là <strong>6.000 tick (5 phút)</strong> để trả lại lượng Nhân/Địa/Thiên khí bị tổn thất.</li>
+  <li><strong>Phúc Địa sụp đổ (<code>COLLAPSED</code>):</strong> Khi Độ Bền về 0 hoặc bị mất hoàn toàn trong chiến tranh xâm lấn, Phúc Địa chuyển sang trạng thái di tích lịch sử, không còn sản xuất bình thường.</li>
+</ul>
