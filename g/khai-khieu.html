@@ -1,0 +1,25 @@
+<div class="guide-tldr">Khai khiếu quyết định phẩm cấp tư chất, nguyên khí tối đa và nhịp hồi nguyên khí. Hãy kiểm tra phẩm cấp sau khi đóng giao diện khai khiếu, rồi theo dõi nguyên khí thay vì để cạn kiệt.</div>
+<h2>Phẩm cấp khai khiếu</h2>
+<p>Mã gameplay ánh xạ kết quả khai khiếu thành năm phẩm cấp. Giá trị nội bộ chỉ dùng để chọn phẩm cấp; người chơi nên đọc tên phẩm cấp và hạn mức nguyên khí hiển thị, không cần suy luận từ mã số.</p>
+<table><thead><tr><th>Phẩm cấp</th><th>Kết quả khai khiếu</th><th>Nguyên khí tối đa</th><th>Hồi nguyên khí mỗi tick</th></tr></thead><tbody>
+<tr><td>Đinh đẳng</td><td>8–10</td><td>200–390</td><td>0,005</td></tr>
+<tr><td>Bính đẳng</td><td>5–7</td><td>400–590</td><td>0,025</td></tr>
+<tr><td>Ất đẳng</td><td>1 hoặc 4</td><td>600–790</td><td>0,075</td></tr>
+<tr><td>Giáp đẳng</td><td>2</td><td>800–990</td><td>0,15</td></tr>
+<tr><td>Thập Tuyệt Thể</td><td>3</td><td>1.000</td><td>0,15</td></tr>
+</tbody></table>
+<p>Kết quả rút ban đầu trong routine khai khiếu có phân bố: phàm nhân 30%, Đinh 30%, Bính 20%, Ất 13%, Giáp 6% và Thập Tuyệt Thể 1%. Đây là xác suất của lượt rút; các khoảng nguyên khí trong bảng vẫn có thể chọn một giá trị cụ thể trong khoảng theo thủ tục của mod.</p>
+<div class="callout-tip"><strong>Mẹo:</strong> Thập Tuyệt Thể có hạn mức cao nhất, nhưng Giáp đẳng vẫn hồi nguyên khí cùng bậc. Nếu bạn đang ở 800–990, hãy kiểm tra thanh nguyên khí và điều kiện đột phá trước khi đổi hướng build.</div>
+<h2>Nguyên khí, tinh lực và niệm đầu</h2>
+<p>Ở trạng thái người chơi mới, dữ liệu khởi tạo ghi nhận nguyên khí hiện tại/tối đa bằng 0 trước khi khai khiếu; hồn phách 100/100, tinh lực 100, niệm đầu 100 với dung lượng 1.000 và ngưỡng điều khiển 100. Khi khai khiếu thành công, nhân vật được ghi nhận ở Nhất chuyển.</p>
+<table><thead><tr><th>Tài nguyên</th><th>Hồi phục</th><th>Điểm cần nhớ</th></tr></thead><tbody>
+<tr><td>Nguyên khí</td><td>0,005–0,15 mỗi tick, tùy hạn mức</td><td>Khi còn 10 điểm trở xuống, nhân vật nhận trạng thái im lặng 60 tick (3 giây).</td></tr>
+<tr><td>Tinh lực</td><td>0,05 mỗi tick</td><td>Hạn mức cơ bản được bộ luật dữ liệu ghi là 100.</td></tr>
+<tr><td>Niệm đầu</td><td>0,1 mỗi tick</td><td>Ngưỡng điều khiển cơ bản 100; dung lượng lưu trữ 1.000.</td></tr>
+<tr><td>Hồn phách</td><td>Ổn định bằng 10% hạn mức hồn phách</td><td>Ở mốc khởi tạo 100 hồn phách, ổn định tương ứng là 10.</td></tr>
+</tbody></table>
+<p>Một giây game bằng 20 tick: mức hồi 0,15/tick tương đương 3 điểm/giây; 0,075/tick tương đương 1,5 điểm/giây; 0,025/tick tương đương 0,5 điểm/giây; 0,005/tick tương đương 0,1 điểm/giây. Tài nguyên khác cũng dùng tick, nên đừng so trực tiếp con số mỗi tick với con số mỗi giây.</p>
+<h2>Lộ trình nhập môn</h2>
+<ol><li>Hoàn tất thao tác khai khiếu và đóng giao diện để hệ thống ghi phẩm cấp, nguyên khí tối đa và Nhất chuyển.</li><li>Mở bảng thuộc tính để xem bốn chỉ số chính: nguyên khí, hồn phách, tinh lực và niệm đầu.</li><li>Ưu tiên tích lũy nguyên khí trước khi luyện Cổ hoặc dùng kỹ năng có tiêu hao; tránh để nguyên khí chạm ngưỡng 10.</li><li>Nếu tham gia tuyến hướng dẫn môn phái, nhiệm vụ được quản lý theo từng bài và phần thưởng phải nhận xong trước khi nhận bài kế tiếp. Cờ cấu hình hiện tại không bắt buộc hoàn thành đủ cả chín bài mới được chọn đường vào đại sảnh.</li></ol>
+<div class="callout-warn"><strong>Lưu ý xác suất:</strong> rút 1% Thập Tuyệt Thể không đồng nghĩa mọi nhân vật đều có thể chọn phẩm cấp. Các lệnh đặt/rút lại phẩm cấp trong mã là lệnh quản trị, không phải thao tác người chơi thông thường.</div>
+<h2>Nguồn cơ chế</h2><p>Biên soạn từ các mô-đun khai khiếu, kiểm thử phân bố khai khiếu, bảng luật chỉ số và luồng hướng dẫn tân thủ trong bộ dữ liệu dự án. Các con số trên là giá trị code, không phải kết quả benchmark máy chủ.</p>

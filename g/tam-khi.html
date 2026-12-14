@@ -1,0 +1,17 @@
+<div class="guide-tldr">Điều kiện ngưng tụ là có đủ Nhân Khí, Thiên Khí và Địa Khí, hoàn tất 12 đợt kiếp và ít nhất một lần lĩnh ngộ. Thiên Khí và Địa Khí phải gần cân bằng; để lệch quá lâu sẽ tích bất ổn rồi phá nghi thức.</div>
+<h2>Ngưỡng Nhân Khí và thời gian hấp thu</h2>
+<p>Lượng khí cần thiết tăng theo Nhân Khí ban đầu, nhưng có giới hạn:</p>
+<p><strong>Khí yêu cầu = min(max(1, Nhân Khí × 0,5), 300)</strong></p>
+<table><thead><tr><th>Nhân Khí khi bắt đầu</th><th>Khí yêu cầu</th><th>Thời gian hấp thu tối thiểu</th></tr></thead><tbody>
+<tr><td>Dưới 100</td><td>Một nửa Nhân Khí, tối thiểu 1</td><td>1.200 tick = 60 giây</td></tr><tr><td>100 đến dưới 1.000</td><td>Một nửa Nhân Khí, tối đa 300</td><td>2.400 tick = 120 giây</td></tr><tr><td>Từ 1.000 trở lên</td><td>Tối đa 300</td><td>3.600 tick = 180 giây</td></tr></tbody></table>
+<p>Mỗi lần hấp thu được xử lý theo nhịp 20 tick. Mức cơ sở mỗi nhịp là <strong>mức trần khí × 20 ÷ thời gian hấp thu</strong>. Mức trần có thể cao hơn lượng yêu cầu để dành phần khí luyện Cổ sau này.</p>
+<h2>Thiên Khí và Địa Khí lấy từ đâu?</h2>
+<ul><li><strong>Thiên Khí:</strong> hấp thu nhanh hơn 5% khi người chơi nhìn thấy bầu trời.</li><li><strong>Địa Khí:</strong> tốc độ phụ thuộc nền đất tự nhiên trong lớp đá/đất ngay dưới vị trí bắt đầu. Chất lượng nền nằm trong khoảng ×1 đến ×1,25; tối đa 27 khối đất hoặc đá tự nhiên được tính.</li><li><strong>Điều chỉnh nhịp hấp thu:</strong> trong nửa đầu, luồng hấp thu ưu tiên Thiên Khí; ở nửa sau, ưu tiên Địa Khí. Bộ điều tiết cũng chặn chênh lệch tích lũy quá xa trong cùng một nhịp.</li></ul>
+<div class="callout-tip"><strong>Chuẩn bị điểm khởi đầu:</strong> bắt đầu ngoài trời, trên nền đất/đá tự nhiên. Không đổi vị trí hoặc cố tình che kín bầu trời giữa nghi thức; địa hình và tầm nhìn ảnh hưởng trực tiếp đến tốc độ nạp hai luồng khí.</div>
+<h2>Cách hệ thống quyết định Tam Khí đã sẵn sàng</h2>
+<table><thead><tr><th>Điều kiện</th><th>Ngưỡng hoàn tất</th></tr></thead><tbody>
+<tr><td>Nhân Khí</td><td>Đạt đủ thời gian hấp thu quy định.</td></tr><tr><td>Thiên Khí</td><td>Ít nhất bằng lượng khí yêu cầu.</td></tr><tr><td>Địa Khí</td><td>Ít nhất bằng lượng khí yêu cầu.</td></tr><tr><td>Cân bằng hai luồng</td><td>Chênh lệch không quá max(1, 15% lượng khí yêu cầu).</td></tr><tr><td>Thiên kiếp</td><td>Đã hoàn tất đủ 12 đợt.</td></tr><tr><td>Lĩnh ngộ</td><td>Có ít nhất một lần lĩnh ngộ trong nghi thức.</td></tr></tbody></table>
+<p>Trong nghi thức, cứ đủ 200 tick có thể lĩnh ngộ thêm một lần, tối đa ba lần. Mỗi lần nhận thêm 250 điểm cảm ngộ và 100 Đạo Ngân ở lưu phái của Cổ Bản Mệnh nếu lưu phái đó hợp lệ. Nút điều hòa có thể chuyển một phần khí dư sang luồng còn thiếu; lượng chuyển mỗi lần không vượt quá 10% khí yêu cầu (và ít nhất 1 điểm nếu còn chênh lệch).</p>
+<h2>Tránh mất cân bằng</h2>
+<p>Sau thời gian ân hạn, nếu chênh lệch vượt max(3, 25% lượng khí yêu cầu), mức bất ổn tăng 10 sau mỗi nhịp 20 tick. Khi chênh lệch nằm trong vùng an toàn, bất ổn giảm 20 mỗi nhịp. Chạm 100 bất ổn làm nghi thức thất bại; hết thời gian hấp thu cộng thêm 30 giây mà chưa đủ điều kiện cũng khiến nghi thức dừng.</p>
+<div class="callout-warn"><strong>Đủ tổng khí chưa chắc đã qua:</strong> điều kiện xét Thiên Khí và Địa Khí riêng rẽ. Ví dụ yêu cầu 100 nhưng bạn có Thiên Khí 180, Địa Khí 70 thì vẫn thiếu Địa Khí, đồng thời có nguy cơ bất ổn do mất cân bằng.</div>

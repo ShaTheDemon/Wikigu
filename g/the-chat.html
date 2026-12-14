@@ -1,0 +1,95 @@
+<div class="guide-tldr">Mỗi nhân vật có ba phần dữ liệu riêng, lưu độc lập: <strong>Thể Chất</strong> (Thập Tuyệt Thể và các thể chất đặc biệt), <strong>Thiên Tư</strong> (bậc tư chất và thiên tư giá trị 1 đến 10) và <strong>Mệnh Cách</strong> (giá trị âm). Mệnh cách hay thiên tư không tự biến nhân vật thành Thập Tuyệt Thể. Trang này gộp cả ba để tra một chỗ.</div>
+<h2>Tổng quan</h2>
+<table><thead><tr><th>Phần</th><th>Giá trị</th><th>Ý nghĩa</th></tr></thead><tbody><tr><td>Thể Chất</td><td>1 đến 10, 11, 12, 15 (13 và 14 là dữ liệu cũ)</td><td>1 đến 10 là Thập Tuyệt Thể, gắn lưu phái. Các số còn lại là thể chất đặc biệt.</td></tr><tr><td>Thiên Tư</td><td>1 đến 10 (dùng chung trường với mệnh cách)</td><td>Tư chất thường, mỗi giá trị có một tên và một công dụng.</td></tr><tr><td>Mệnh Cách</td><td>-7 đến -1</td><td>Trạng thái vận mệnh đặc biệt, quyết định lúc khai khiếu.</td></tr></tbody></table>
+<h3>Cách lưu Mệnh Cách và Thiên Tư</h3><p>Mệnh Cách và Thiên Tư dùng chung một trường giá trị (biến <code>mingge</code> của mod gốc):</p>
+<ul>
+<li>Giá trị <strong>âm</strong> là Mệnh Cách đặc biệt.</li>
+<li>Giá trị <strong>từ 1 đến 10</strong> là Thiên Tư thường.</li>
+<li>Giá trị <strong>0</strong> là không có cả hai, hiển thị là “Không”.</li>
+</ul>
+<p>Nếu mod gốc không có trường này, addon tự lưu bản sao riêng và đồng bộ lại, nên giá trị không bị mất khi cập nhật.</p>
+<h2>Thể Chất</h2>
+<h3>Tác dụng chung của Thập Tuyệt Thể</h3><ul><li>Tư chất tối đa; Đạo Ngân lưu phái chính được cộng thêm, giá trị cảnh giới 200.</li><li>Tự động đột phá tiểu cảnh giới. Từ Nhất đến Ngũ Chuyển, khi Không Khiếu người sống có hiệu lực thì tự tu luyện miễn phí.</li><li>Rủi ro: áp lực Không Khiếu đầy có thể dẫn đến tự bạo (Nhân Như Cố chấm dứt được).</li><li>Khi thăng tiên: kiếp ×3, có Bát Trọng Ma Âm.</li></ul>
+<h3>Từng thể chất</h3>
+<table><thead><tr><th>#</th><th>Thể chất</th><th>Lưu phái</th><th>Tác dụng</th></tr></thead><tbody><tr><td>1</td><td>Thái Nhật Dương Mãng Thể</td><td>Vũ Đạo</td><td>Kỹ năng lướt tới trước đổi thành dịch chuyển không gian rất xa, tốn ít thể lực hơn. Hiệu lực tăng cường của Vũ đạo +2 cấp. Nhận 2.000 đạo ngân Vũ đạo.</td></tr><tr><td>2</td><td>Cổ Nguyệt Âm Hoang Thể</td><td>Trụ Đạo</td><td>Trong phạm vi tác dụng, thời gian chậm lại; kích nổ gây sát thương Trụ Đạo, mục tiêu đủ điều kiện mất 10 năm thọ nguyên. Tu luyện nhanh hơn, hồi chiêu cổ trùng giảm 0,2 lần. Buff có lợi của bản thân và debuff lên kẻ địch kéo dài gấp 3. Nhận 2.000 đạo ngân Trụ đạo.</td></tr><tr><td>3</td><td>Bắc Minh Băng Phách Thể</td><td>Hồn / Băng Tuyết Đạo</td><td>Đạo Ngân Băng và Hồn không loại trừ nhau; mỗi lần Sương Kết hợp lệ thêm 10 tầng (tối đa 100). Hàn vực Bắc Minh rộng và mạnh ×1,5. Miễn dịch giá rét và đòn hồn phách cấp thấp. Ngẫu nhiên nhận 2.000 đạo ngân Băng Tuyết hoặc Hồn đạo. +400 giới hạn hồn phách, chứa thêm tối đa 50.000.</td></tr><tr><td>4</td><td>Sâm Hải Luân Hồi Thể</td><td>Mộc Đạo</td><td>Tự có buff Bão Hòa cấp 2. Giới hạn máu ban đầu 40; mỗi lần thăng chuyển cộng máu tối đa: Nhất +20, Nhị +30, Tam +480, Tứ +2.430, Ngũ +7.680. Dùng tác dụng giảm chuyển của Lạc Hoa để thăng chuyển lại sẽ kích hoạt máu, nhưng dùng chung 5 lần với thăng chuyển bình thường. Nhận 2.000 đạo ngân Mộc đạo.</td></tr><tr><td>5</td><td>Viêm Hoàng Lôi Trạch Thể</td><td>Viêm / Lôi Đạo</td><td>Đạo Ngân Viêm và Lôi không loại trừ nhau, cải tạo cơ bắp của hai hệ tương thích. Miễn dịch tê liệt cấp thấp, buff Kháng Lửa cấp 4. Ngẫu nhiên nhận 2.000 đạo ngân Lôi hoặc Viêm.</td></tr><tr><td>6</td><td>Vạn Kim Diệu Hoa Thể</td><td>Kim Đạo</td><td>Tự có buff Gấp Gáp cấp 6. Nguyên thạch nhận từ thương nhân thu mua hoặc đấu giá có 50% được nhân đôi. Nhận 2.000 đạo ngân Kim đạo.</td></tr><tr><td>7</td><td>Đại Lực Chân Võ Thể</td><td>Lực Đạo</td><td>Giới hạn tinh lực 200, điểm công kích +20; mỗi lần hồi tinh lực 1 + Đạo Ngân Lực Đạo ÷ 1000. Nhận 2.000 đạo ngân Lực đạo.</td></tr><tr><td>8</td><td>Tiêu Dao Trí Tâm Thể</td><td>Trí Đạo</td><td>Giới hạn ý niệm 20.000, giới hạn khôi phục ý niệm 10.000 và hồi nhanh hơn. Tự có buff Linh Quang Nhất Thiểm cấp 6. Nhận 2.000 đạo ngân Trí đạo.</td></tr><tr><td>9</td><td>Hậu Thổ Nguyên Ương Thể</td><td>Thổ Đạo</td><td>Buff Hấp Thụ Sát Thương cấp 5. Mục tiêu xung quanh giảm một nửa uy lực, phạm vi 5/10/15/20/25 ô và cấp buff 1 đến 5 theo chuyển 1 đến 5. Hồi 10 độ bền trang bị mỗi giây. Nhận 2.000 đạo ngân Thổ đạo.</td></tr><tr><td>10</td><td>Vũ Trụ Đại Diễn Thể</td><td>Luật Đạo</td><td>Tự có buff nhân đôi uy lực, cấp buff tăng theo chuyển số. Nhận 2.000 đạo ngân Luật đạo.</td></tr></tbody></table>
+<h3>Quy tắc chung</h3><ul><li>Giới hạn khí vận tối đa bằng 0.</li><li>Tư chất của Thập Tuyệt Thể không thể thay đổi. Nếu bị cổ trùng làm giảm thì sẽ tự hồi dần về 10 thành. Khi Áp lực chạm mốc 60, tư chất hồi ngay về 10 thành.</li><li>Thể chất 1 đến 10 được tính ở bậc 4 của thang Nhân Khí khi xét thăng tiên, bằng bậc của người có Nhân Khí từ 100.000 trở lên.</li><li>Phàm khiếu Thập Tuyệt có tư chất cực hạn. Khi còn phàm, nhân vật chịu áp lực Không Khiếu và phải vượt qua thăng tiên. Khiếu đã thành tiên không còn áp lực phàm. Cổ bản mệnh và điều kiện thăng tiên vẫn phải chuẩn bị đầy đủ.</li></ul>
+<h3>Thể chất đặc biệt</h3><ul><li><strong>Chí Tôn Tiên Thai (11):</strong> các đạo ngân không bài xích lẫn nhau. Không thể nhận qua đường thông thường. Được miễn trừ sự bài xích khi ở ngoại vực trong Ngũ Vực Lưỡng Thiên.</li><li><strong>Thuần Mộng Cầu Chân (12)</strong> và <strong>Chính Đạo Thiện Đức (15):</strong> WIP.</li><li>Giá trị 0 là thân thể thông thường, tư chất theo kết quả khai khiếu. Các giá trị khác hiển thị là Phàm thân.</li></ul>
+<div class="callout-tip">Thể chất 13 và 14 là dữ liệu cũ. Hệ thống tự chuyển 13 thành Mệnh Cách -2 (Khí Vận Chi Tử) và 14 thành Mệnh Cách -1 (Thiên Ngoại Chi Ma) nếu nhân vật chưa có mệnh cách âm, rồi đặt thể chất về 0.</div>
+<h3>Hiệu ứng có trong mod, chưa rõ thuộc thể nào (WIP)</h3><ul><li>Lợi ích cảnh giới lưu phái ×2, luyện Cổ thành công +5 điểm phần trăm, Sát Chiêu không thất bại ngẫu nhiên.</li><li>Chủ động tu luyện tốn 10 Chân Nguyên, tiến độ cơ bản 15×; Đốt Thọ tốn 0,9 thọ nguyên mỗi giây (thể khác 0,3).</li></ul>
+<h3>Thức tỉnh sau khai khiếu</h3><p>Khai khiếu ra Giáp đẳng với đúng 990 chân nguyên tối đa; khi đạt Nhị chuyển có một lần kiểm tra 12% để thức tỉnh.</p>
+<h3>Mẹo kiểm tra trước khi xây dựng nhân vật</h3><ol><li>Xác nhận đúng tên Thể Chất và lưu phái tương ứng trên bảng thuộc tính.</li><li>Đừng nhầm tư chất cao với khả năng chịu an toàn mọi lần đột phá: Thập Tuyệt Thể chịu kiếp nạn nặng hơn.</li><li>Nếu có nhánh Khai Khiếu Giáp đẳng đúng 990 Chân Nguyên, chỉ xem 12% ở Nhị Chuyển là một lần thử, không phải bảo đảm thức tỉnh.</li><li>Khi Không Khiếu gần đầy, ưu tiên giải quyết áp lực trước khi tiếp tục tích lũy; Nhân Như Cố được ghi nhận là cách chấm dứt tự bạo.</li></ol><div class="callout-warn"><strong>Đừng xem đây là nâng cấp miễn phí:</strong> lợi ích tu luyện đi cùng kiếp ×3 và Bát Trọng Ma Âm khi thăng tiên. Hãy chuẩn bị phương án sống sót thay vì chỉ tối đa hóa chỉ số.</div>
+<h2>Thiên Tư</h2>
+<h3>Bậc tư chất (rút một lần khi đăng nhập lần đầu)</h3>
+<table><thead><tr><th>Bậc</th><th>Xác suất rút</th><th>Hệ số lưu phái hiển thị</th></tr></thead><tbody>
+<tr><td>Trí Khuyết</td><td>30%</td><td>×0,4 (40%)</td></tr>
+<tr><td>Thường Tâm</td><td>30%</td><td>×0,7 (70%)</td></tr>
+<tr><td>Linh Tâm</td><td>20%</td><td>×1,1 (110%)</td></tr>
+<tr><td>Thông Tuệ</td><td>10%</td><td>×1,5 (150%)</td></tr>
+<tr><td>Vô Cấu</td><td>8%</td><td>×2,0 (200%)</td></tr>
+<tr><td>Hợp Đạo</td><td>2%</td><td>×3,0 (300%)</td></tr>
+</tbody></table>
+<p>Hệ số là tỷ lệ nhân được hiển thị cho lưu phái, không phải phần trăm cộng thêm. Ví dụ ×1,5 tương ứng 150% giá trị cơ sở theo phép tính áp dụng hệ số; ×0,4 còn 40% cơ sở. Đoạn định danh xác nhận hệ số, nhưng không nói rõ mọi nguồn điểm nào trong game đều dùng nó.</p>
+<h3>Khi nào hệ thống rút?</h3>
+<p>Khi người chơi đăng nhập, hệ thống chỉ rút nếu hồ sơ chưa có bậc Thiên Tư. Kết quả được lưu lại và đồng bộ cho giao diện; đăng nhập lại không tự rút lần nữa. Cuộn Thiên Tư có thể hiện bậc đã có và bị tiêu hao khi người chơi không ở chế độ sáng tạo.</p>
+<div class="callout-tip"><strong>Mẹo đọc:</strong> xem tên bậc và hệ số trong bảng thuộc tính. Không nhầm bảng sáu bậc này với Mệnh Cách (các trạng thái vận mệnh) hoặc phẩm cấp khai khiếu.</div>
+<div class="callout-warn">Lệnh đặt hoặc rút lại bậc trong dữ liệu yêu cầu quyền quản trị. Không có cơ chế đổi Thiên Tư miễn phí cho người chơi thường được xác nhận trong các đoạn đã đọc.</div>
+<h3>Cách tính nhanh</h3><p>Nếu một giá trị lưu phái trước khi áp hệ số là B và bậc Thiên Tư có hệ số m, giá trị sau hệ số là B × m. Chẳng hạn B = 100 với bậc Thông Tuệ cho kết quả 150 theo hệ số ×1,5. Đây là phép nhân tỷ lệ; quy tắc làm tròn và các giới hạn cuối cùng còn phụ thuộc hệ thống lưu phái cụ thể.</p>
+<h3>Thiên Tư thường (giá trị 1 đến 10)</h3><p>Thiên Tư thường không được chọn riêng khi nhân vật đã có mệnh cách đặc biệt.</p>
+<table><thead><tr><th>Giá trị</th><th>Tên</th><th>Mô tả trong game</th></tr></thead><tbody>
+<tr><td>1</td><td>Thiên Tư Thông Tuệ</td><td>Tăng tốc độ khôi phục Niệm Đầu và giới hạn Niệm Đầu tự hồi.</td></tr>
+<tr><td>2</td><td>Thiên Sinh Thần Lực</td><td>Theo khai khiếu gốc: tăng 20 điểm tấn công và 50 giới hạn Tinh Lực.</td></tr>
+<tr><td>3</td><td>Quá Mục Bất Vong</td><td>Tăng tốc độ suy tính và dung lượng não hải.</td></tr>
+<tr><td>4</td><td>Đại Khí Vãn Thành</td><td>Tuổi thọ đã tiêu hao càng nhiều, tốc độ tu luyện càng nhanh.</td></tr>
+<tr><td>5</td><td>Thủy Đáo Cừ Thành</td><td>Giảm bình cảnh khi đột phá cảnh giới.</td></tr>
+<tr><td>6</td><td>Cốt Cách Kinh Kỳ</td><td>Tăng sinh mệnh ban đầu theo cơ chế khai khiếu gốc.</td></tr>
+<tr><td>7</td><td>Lực Đại Vô Cùng</td><td>Theo khai khiếu gốc: tăng 25 điểm tấn công.</td></tr>
+<tr><td>8</td><td>An Thần Định Phách</td><td>Tăng tốc độ hồi Hồn Phách và kháng tính Hồn Phách.</td></tr>
+<tr><td>9</td><td>Thiên Sinh Lệ Chất</td><td>Tăng sức hấp dẫn ban đầu.</td></tr>
+<tr><td>10</td><td>Vật Cực Tất Phản</td><td>Khi khí vận thấp, tốc độ khôi phục tăng lên.</td></tr>
+</tbody></table>
+<h2>Mệnh Cách</h2>
+<table><thead><tr><th>Giá trị</th><th>Tên</th></tr></thead><tbody>
+<tr><td>-7</td><td>Hồng Vận Tề Thiên</td></tr>
+<tr><td>-6</td><td>Thiên Ngoại Chi Ma (Hoàn Chỉnh)</td></tr>
+<tr><td>-5</td><td>Hộ Đạo Nhân</td></tr>
+<tr><td>-4</td><td>Mệnh Định Tôn Giả</td></tr>
+<tr><td>-3</td><td>Nhân Đạo Chi Tử</td></tr>
+<tr><td>-2</td><td>Khí Vận Chi Tử</td></tr>
+<tr><td>-1</td><td>Thiên Ngoại Chi Ma</td></tr>
+</tbody></table>
+<p>Trong game, các mệnh cách trừ Hồng Vận Tề Thiên được mô tả là “mệnh cách theo hệ mod gốc, không đổi thể chất thành Thập Tuyệt Thể; hiệu ứng của mệnh cách và Cổ đang dùng được xử lý riêng”.</p>
+<p>Mệnh cách đặc biệt được quyết định lúc khai khiếu. Nó không tự xuất hiện khi tăng điểm Lưu phái hay Đạo Ngân.</p>
+<h3>Công năng từng Mệnh Cách</h3><table><thead><tr><th>Mệnh Cách</th><th>Công năng</th></tr></thead><tbody>
+<tr><td>Hồng Vận Tề Thiên (-7)</td><td>Hỗ trợ nhịp hồi khí vận. Bảo hộ và hiệu ứng khác chỉ có khi có Hồng Vận Tề Thiên Cổ thật và đang bật Cổ.</td></tr>
+<tr><td>Khí Vận Chi Tử (-2)</td><td>Khởi đầu cộng 50 năm thọ nguyên. Có sẵn khí vận “Thời lai vận chuyển”. Giới hạn khí vận trong khoảng 35 đến 45.</td></tr>
+<tr><td>Thiên Ngoại Chi Ma (-1)</td><td>Có thể tương tác với Truyền Thừa Chi Quang để nhận cổ Vũ đạo và Thâu đạo. Phần còn lại: WIP.</td></tr>
+<tr><td>Thiên Ngoại Chi Ma (Hoàn Chỉnh) (-6)</td><td>WIP</td></tr>
+<tr><td>Hộ Đạo Nhân (-5)</td><td>WIP</td></tr>
+<tr><td>Mệnh Định Tôn Giả (-4)</td><td>WIP</td></tr>
+<tr><td>Nhân Đạo Chi Tử (-3)</td><td>WIP</td></tr>
+</tbody></table>
+<p>Khí Vận Chi Tử và Thiên Ngoại Chi Ma trước đây là thể chất 13 và 14, sau được chuyển sang mệnh cách.</p>
+<h3>Hồng Vận Tề Thiên</h3>
+<ul>
+<li>Là Mệnh Cách hiếm, không phải thiên tư thường và không phải Thập Tuyệt Thể.</li>
+<li>Tỉ lệ <strong>1%</strong> ở lần khai khiếu đầu tiên nếu ra Giáp đẳng.</li>
+<li>Cả thế giới (map) chỉ có <strong>một</strong> lượt nhận thành công, kể cả khi nhận bằng lệnh OP.</li>
+<li>Lượt khai khiếu đầu chỉ roll một lần. Đăng nhập hay cập nhật không cấp thêm lượt quay.</li>
+<li>Mệnh cách này hỗ trợ nhịp hồi khí vận. Bảo hộ và các hiệu ứng khác cần có <strong>Hồng Vận Tề Thiên Cổ thật</strong> và đang bật Cổ.</li>
+<li>Chỉ tồn tại một Cổ thật. Nếu Cổ đã có hoặc đang được luyện thì không cấp bản thứ hai.</li>
+<li>Mệnh cách cùng tên không thay thế bản Cổ thật.</li>
+</ul>
+<div class="callout-tip">Nhận Cổ xong, bấm chuột phải để đánh thức Cổ. Theo mô tả trong game, không cần Tiên Nguyên.</div>
+<h2>Lệnh liên quan</h2>
+<table><thead><tr><th>Lệnh</th><th>Quyền</th><th>Công dụng</th></tr></thead><tbody>
+<tr><td><code>/cotien menhcach</code></td><td>Mọi người chơi</td><td>Xem mệnh cách hoặc thiên tư hiện tại, kèm giá trị và thể chất.</td></tr>
+<tr><td><code>/cotien setmenhcach &lt;id&gt;</code></td><td>OP cấp 2</td><td>Đặt mệnh cách, id từ -7 đến 0. Thể chất được giữ nguyên. Đặt -7 dùng chung lượt duy nhất của map, nếu đã có người nhận thì báo lỗi và không cấp lại.</td></tr>
+<tr><td><code>/cotien hongvan trangthai</code></td><td>OP cấp 2</td><td>Xem trạng thái lượt Hồng Vận Tề Thiên: ai đã nhận, nhân vật đã khai khiếu chưa, Cổ thật đã đăng ký chưa.</td></tr>
+</tbody></table>
+<p>Bảng thông tin nhân vật trong game (Không Khiếu) cũng hiển thị dòng Mệnh Cách và Thể Chất, rê chuột vào để xem mô tả.</p>
+<h2>Lưu ý khi dùng</h2>
+<ul>
+<li>Đọc từng trường đúng tên, đừng coi Mệnh Cách, Thiên Tư và Thể Chất là các cấp của một chỉ số.</li>
+<li>Không chọn build sát thương chỉ dựa trên tên mệnh cách.</li>
+<li>Muốn tự kiểm tra, dùng <code>/cotien menhcach</code> rồi đối chiếu bảng trên.</li>
+</ul>
