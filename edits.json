@@ -39,6 +39,11 @@
    "html": "<div class=\"callout-tip\">Nguồn: tài liệu Cổ Tiên Addon 1.10.7. Server dùng bản 1.12.0 nên số liệu có thể đã đổi.</div>\n\n<h2>5.8. Cổ Quyển và sát chiêu</h2>\n\n<p><strong>Cổ Quyển</strong> là nhóm vật phẩm ghi lại những nội dung liên quan đến phương pháp tu luyện, kỹ thuật hoặc sát chiêu.</p>\n<p>Addon có nhiều Cổ Quyển riêng, trong đó có những vật phẩm liên quan đến Kiếm đạo và các kỹ thuật chiến đấu đặc biệt.</p>\n<p>Một số Cổ Quyển đáng chú ý:</p>\n\n<table>\n  <thead>\n    <tr>\n      <th>Cổ Quyển</th>\n      <th>Nội dung liên quan</th>\n    </tr>\n  </thead>\n  <tbody>\n    <tr>\n      <td>Ngũ Chỉ Quyền Tâm Kiếm</td>\n      <td>Kỹ thuật chiến đấu Ngũ Chỉ Quyền Tâm Kiếm.</td>\n    </tr>\n    <tr>\n      <td>Vạn Kiếm Quy Tông</td>\n      <td>Tiên đạo sát chiêu Thất Chuyển.</td>\n    </tr>\n    <tr>\n      <td>Tam Khí Quy Lai</td>\n      <td>Hệ thống Tam Khí.</td>\n    </tr>\n    <tr>\n      <td>Vạn Tinh Phi Huỳnh</td>\n      <td>Tiên đạo sát chiêu.</td>\n    </tr>\n    <tr>\n      <td>Vô Tướng Thủ</td>\n      <td>Kỹ thuật Vô Tướng Thủ.</td>\n    </tr>\n    <tr>\n      <td>Thái Cổ Kiếm Long Biến</td>\n      <td>Kỹ thuật biến hóa Kiếm Long.</td>\n    </tr>\n    <tr>\n      <td>Kiếm Ngân Tác Mệnh</td>\n      <td>Kỹ thuật liên quan đến kiếm ngân.</td>\n    </tr>\n    <tr>\n      <td>Long Ngự Thượng Tân</td>\n      <td>Nội dung kỹ thuật đặc biệt.</td>\n    </tr>\n    <tr>\n      <td>Khí Tường</td>\n      <td>Kỹ thuật liên quan đến khí.</td>\n    </tr>\n  </tbody>\n</table>\n\n<p>Cổ Quyển không nên được xem là vật phẩm tiêu hao thông thường. Cách sử dụng có thể khác nhau tùy từng loại.</p>\n",
    "title": "Cấu trúc một sát chiêu và cách suy diễn",
    "at": 1797237192863
+  },
+  "hi-vong-co": {
+   "html": "1. Trong phiên bản hiện tại của (discord ảnh tông) tỉ lệ hy vọng xuất hiện ngoài tự nhiên là 1% (không khuyến khích)<div><br></div><div>2.Tìm những rương loot ở các công trình ngoài tự nhiên có khả năng có hy vọng cổ</div><div>3.Mua hy vọng trong kho gia tộc tông môn mà mình chọn khi mới bắt đầu game</div><div>4.Tìm nguyên tuyền dưới lòng đất sẽ có hy vọng cổ&nbsp;</div><div>5.Hy vọng đài trong tông môn có hy vọng cổ xuất hiện bay về phía người chơi nhưng chỉ tồn tại trong khoảng 30s</div>",
+   "title": "Cách khai khiếu bằng Hi Vọng Cổ",
+   "at": 1797240744213
   }
  }
 }
